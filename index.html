@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="MY">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="my-dsr-loan — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Malaysia Bank Negara (BNM) mortgage Debt Service Ratio (DSR 60%-70%), 35-year / age-70 tenure cap, and max home loan affordability calculator. 100% offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="my-dsr-loan">
-  <meta property="og:description" content="my-dsr-loan — a simple offline counter for phones, tablets and desktops.">
-  <title>my-dsr-loan</title>
+  <meta property="og:title" content="MY Mortgage DSR &amp; Limit">
+  <meta property="og:description" content="Estimate Malaysia BNM mortgage DSR (60%-70%), max 35-year / age-70 tenure, and max home loan &amp; property price offline.">
+  <title>MY Mortgage DSR &amp; Limit</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,28 +26,343 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">my-dsr-loan</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">MY Mortgage DSR &amp; Limit</strong>
+          <span class="region-pill" dir="ltr" data-text="regionBadge">MY</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; BNM Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="banner-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.8"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Inputs</button>
+      <button id="tabResults" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResults">DSR &amp; Limit</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="panel is-active" aria-labelledby="tabInputs">
+        <button id="mobileSummaryChip" type="button" class="mobile-chip" aria-label="View DSR &amp; Limit">
+          <span id="mobileChipLabel" class="chip-label" data-text="mobileLiveMax">Max Loan</span>
+          <strong id="mobileChipVal" class="chip-val num" dir="ltr">RM 0</strong>
+          <span id="mobileChipDsr" class="chip-dsr num" dir="ltr">0% DSR</span>
+        </button>
+
+        <div class="mode-switch" role="group" aria-label="Calculation mode">
+          <button id="modeEstimateBtn" type="button" class="mode-btn" data-mode="estimate" aria-pressed="true" data-text="modeEstimate">Estimate Max Loan</button>
+          <button id="modeTargetBtn" type="button" class="mode-btn" data-mode="target" aria-pressed="false" data-text="modeTarget">Check Target Property</button>
+        </div>
+
+        <section class="card input-card">
+          <h2 class="sec-title" data-text="secIncome">1. Net Monthly Income &amp; Age</h2>
+          <div class="grid-2-asym">
+            <label class="field">
+              <span class="field-lbl" data-text="netIncomeLabel">Primary Net Income (RM / mo)</span>
+              <div class="input-box">
+                <span class="prefix" dir="ltr">RM</span>
+                <input id="netIncomeInput" type="number" size="1" inputmode="decimal" min="0" max="100000000" step="100" value="6500" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="ageLabel">Applicant Age</span>
+              <div class="input-box">
+                <input id="ageInput" type="number" size="1" inputmode="numeric" min="18" max="69" step="1" value="32" dir="ltr">
+              </div>
+            </label>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Quick net income">
+            <button type="button" class="preset-btn" data-income="3500">3.5k</button>
+            <button type="button" class="preset-btn" data-income="5000">5k</button>
+            <button type="button" class="preset-btn" data-income="6500">6.5k</button>
+            <button type="button" class="preset-btn" data-income="10000">10k</button>
+            <button type="button" class="preset-btn" data-income="15000">15k</button>
+          </div>
+
+          <label class="check-row">
+            <input id="jointToggle" type="checkbox">
+            <span data-text="jointToggle">Include Joint Applicant (Co-borrower)</span>
+          </label>
+
+          <div id="jointFields" class="grid-2-asym" hidden>
+            <label class="field">
+              <span class="field-lbl" data-text="coIncomeLabel">Co-borrower Net Income (RM / mo)</span>
+              <div class="input-box">
+                <span class="prefix" dir="ltr">RM</span>
+                <input id="coIncomeInput" type="number" size="1" inputmode="decimal" min="0" max="100000000" step="100" value="4000" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="coAgeLabel">Co-borrower Age</span>
+              <div class="input-box">
+                <input id="coAgeInput" type="number" size="1" inputmode="numeric" min="18" max="69" step="1" value="31" dir="ltr">
+              </div>
+            </label>
+          </div>
+
+          <details id="grossHelper" class="helper-box">
+            <summary data-text="grossHelperSummary">Estimate Net Income from Gross Salary (EPF · SOCSO · EIS)</summary>
+            <div class="helper-body">
+              <div class="grid-3">
+                <label class="field">
+                  <span class="field-lbl" data-text="grossSalaryLabel">Gross Salary (RM / mo)</span>
+                  <div class="input-box">
+                    <input id="grossSalaryInput" type="number" size="1" inputmode="decimal" min="0" max="100000000" step="100" value="8000" dir="ltr">
+                  </div>
+                </label>
+                <label class="field">
+                  <span class="field-lbl" data-text="epfRateLabel">Employee EPF (%)</span>
+                  <div class="input-box">
+                    <input id="epfRateInput" type="number" size="1" inputmode="decimal" min="0" max="20" step="0.5" value="11" dir="ltr">
+                  </div>
+                </label>
+                <label class="field">
+                  <span class="field-lbl" data-text="pcbRateLabel">Est. Tax / PCB (%)</span>
+                  <div class="input-box">
+                    <input id="pcbRateInput" type="number" size="1" inputmode="decimal" min="0" max="35" step="0.5" value="3" dir="ltr">
+                  </div>
+                </label>
+              </div>
+              <p id="grossBreakdownText" class="helper-note num" dir="ltr"></p>
+              <button id="applyNetBtn" type="button" class="btn-secondary btn-sm" data-text="applyNetBtn">Apply Net to Income</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="card input-card">
+          <div class="sec-head">
+            <h2 class="sec-title" data-text="secCommitments">2. Monthly Commitments (CCRIS / CTOS)</h2>
+            <span id="commitmentsTotalText" class="sec-badge num" dir="ltr">RM 800</span>
+          </div>
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-lbl" data-text="carLoanLabel">Car / Hire Purchase (RM)</span>
+              <div class="input-box">
+                <input id="carInput" type="number" size="1" inputmode="decimal" min="0" max="10000000" step="50" value="550" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="ptptnLabel">PTPTN / Study Loan (RM)</span>
+              <div class="input-box">
+                <input id="ptptnInput" type="number" size="1" inputmode="decimal" min="0" max="10000000" step="50" value="150" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="cardMinLabel">Credit Card 5% Min (RM)</span>
+              <div class="input-box">
+                <input id="cardInput" type="number" size="1" inputmode="decimal" min="0" max="10000000" step="50" value="100" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="otherLoanLabel">Other Loans / Rent (RM)</span>
+              <div class="input-box">
+                <input id="otherInput" type="number" size="1" inputmode="decimal" min="0" max="10000000" step="50" value="0" dir="ltr">
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section class="card input-card">
+          <h2 class="sec-title" data-text="secLoanTerms">3. Loan Terms &amp; BNM Caps</h2>
+          <div id="targetPriceRow" class="field" hidden>
+            <label for="targetPriceInput" class="field-lbl" data-text="targetPriceLabel">Target Property Price (RM)</label>
+            <div class="input-box">
+              <span class="prefix" dir="ltr">RM</span>
+              <input id="targetPriceInput" type="number" size="1" inputmode="decimal" min="0" max="100000000" step="5000" value="550000" dir="ltr">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-lbl" data-text="rateLabel">Interest Rate (% p.a.)</span>
+              <div class="input-box">
+                <input id="rateInput" type="number" size="1" inputmode="decimal" min="0" max="15" step="0.05" value="4.10" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="tenureLabel">Tenure (Years)</span>
+              <div class="input-box">
+                <input id="tenureInput" type="number" size="1" inputmode="numeric" min="1" max="35" step="1" value="35" dir="ltr">
+              </div>
+            </label>
+          </div>
+          <small id="tenureCapHint" class="field-hint num"></small>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-lbl" data-text="dsrCapLabel">Bank DSR Cap</span>
+              <div class="seg-row" role="group" aria-label="DSR Cap">
+                <button type="button" class="seg-btn" data-dsr="60" aria-pressed="false">60%</button>
+                <button type="button" class="seg-btn" data-dsr="65" aria-pressed="false">65%</button>
+                <button type="button" class="seg-btn" data-dsr="70" aria-pressed="true">70%</button>
+              </div>
+            </div>
+            <label class="field">
+              <span class="field-lbl" data-text="ltvLabel">Loan Margin (LTV)</span>
+              <select id="ltvSelect">
+                <option value="90" data-text="ltv90">90% (1st / 2nd Home)</option>
+                <option value="70" data-text="ltv70">70% (3rd+ Home)</option>
+                <option value="100" data-text="ltv100">100% (SJKP / Full)</option>
+              </select>
+            </label>
+          </div>
+          <small id="dsrSuggestHint" class="field-hint num"></small>
+
+          <div class="form-actions">
+            <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Load Sample</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+          </div>
+        </section>
+      </section>
+
+      <section id="panelResults" class="panel right-col" aria-labelledby="tabResults">
+        <section class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span id="heroLabel" class="field-lbl">Max Home Loan Eligible</span>
+            <span id="statusBadge" class="status-badge is-healthy">Healthy DSR</span>
+          </div>
+          <div class="hero-metric">
+            <output id="heroOutput" class="num" dir="ltr">RM 0</output>
+          </div>
+          <p id="heroSub" class="hero-sub num"></p>
+
+          <div class="gauge-wrap">
+            <div class="gauge-head">
+              <span class="field-lbl" data-text="gaugeTitle">DSR Utilization Breakdown</span>
+              <span id="gaugePctText" class="num gauge-pct" dir="ltr">0.0% / 70%</span>
+            </div>
+            <svg id="dsrGaugeSvg" class="gauge-svg" viewBox="0 0 400 26" role="img" aria-label="DSR Utilization Bar">
+              <defs>
+                <clipPath id="gaugeClip"><rect x="0" y="6" width="400" height="14" rx="7"/></clipPath>
+              </defs>
+              <rect x="0" y="6" width="400" height="14" rx="7" fill="#ebe8dd"/>
+              <g clip-path="url(#gaugeClip)">
+                <rect id="gaugeCommitBar" x="0" y="6" width="0" height="14" fill="#556359"/>
+                <rect id="gaugeLoanBar" x="0" y="6" width="0" height="14" fill="#2f5746"/>
+              </g>
+              <line id="gaugeCapLine" x1="280" y1="2" x2="280" y2="24" stroke="#9a5b13" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div class="gauge-legend">
+              <span><i class="dot dot-commit"></i><span data-text="gaugeCommit">Commitments</span>: <strong id="legCommit" class="num" dir="ltr">RM 0</strong></span>
+              <span><i class="dot dot-loan"></i><span data-text="gaugeMortgage">Mortgage</span>: <strong id="legLoan" class="num" dir="ltr">RM 0</strong></span>
+              <span><i class="dot dot-cap"></i><span id="legCapLabel">70% Cap</span>: <strong id="legCap" class="num" dir="ltr">RM 0</strong></span>
+            </div>
+          </div>
+
+          <div class="breakdown-grid">
+            <div class="bd-cell">
+              <span data-text="bdInstalment">Monthly Instalment</span>
+              <strong id="bdInstalment" class="num" dir="ltr">RM 0</strong>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdLoan">Loan Principal</span>
+              <strong id="bdLoan" class="num" dir="ltr">RM 0</strong>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdProperty">Property Price</span>
+              <strong id="bdProperty" class="num accent-text" dir="ltr">RM 0</strong>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdDownpayment">Min Downpayment</span>
+              <strong id="bdDownpayment" class="num" dir="ltr">RM 0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card tier-card">
+          <h2 class="sec-title" data-text="tierTitle">Bank DSR Cap Comparison (60% · 65% · 70%)</h2>
+          <div class="table-wrap">
+            <table class="tier-table">
+              <thead>
+                <tr>
+                  <th data-text="tierColCap">DSR</th>
+                  <th data-text="tierColPmt">Instalment</th>
+                  <th data-text="tierColLoan">Max Loan</th>
+                  <th data-text="tierColProp">Max Property</th>
+                </tr>
+              </thead>
+              <tbody id="tierTableBody" class="num"></tbody>
+            </table>
+          </div>
+
+          <div class="result-actions">
+            <button id="share" type="button" class="btn-primary" data-role="share">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+              <span data-text="share">Share Result</span>
+            </button>
+            <button id="copySummary" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Copy Summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-text="printPdf">Print / A4 PDF</span>
+            </button>
+          </div>
+        </section>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
+
+    <article id="printSheet" class="print-sheet" aria-hidden="true">
+      <header class="print-head">
+        <h1 data-text="printTitle">MALAYSIA MORTGAGE DSR &amp; AFFORDABILITY SUMMARY</h1>
+        <p data-text="printMeta">Generated locally · BNM Guidelines (2025–2026) · Not formal credit approval</p>
+      </header>
+      <div class="print-grid">
+        <div>
+          <h2 data-text="printInputs">Applicant Profile</h2>
+          <dl class="print-dl num">
+            <div><dt data-text="printNetIncome">Total Net Monthly Income</dt><dd id="prIncome"></dd></div>
+            <div><dt data-text="printCommitments">Existing Monthly Commitments</dt><dd id="prCommit"></dd></div>
+            <div><dt data-text="printTenureRate">Tenure &amp; Interest Rate</dt><dd id="prTerms"></dd></div>
+            <div><dt data-text="printMaturity">Estimated Loan Maturity</dt><dd id="prMaturity"></dd></div>
+          </dl>
+        </div>
+        <div>
+          <h2 data-text="printSummary">Key Financing Figures</h2>
+          <dl class="print-dl num">
+            <div><dt data-text="dsrCapLabel">Bank DSR Cap</dt><dd id="prDsr"></dd></div>
+            <div><dt data-text="bdInstalment">Monthly Instalment</dt><dd id="prPmt"></dd></div>
+            <div><dt data-text="bdLoan">Loan Principal</dt><dd id="prLoan"></dd></div>
+            <div><dt data-text="bdProperty">Property Price</dt><dd id="prProp"></dd></div>
+            <div><dt data-text="bdDownpayment">Min Downpayment</dt><dd id="prDown"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="print-disclaimer" data-text="rulesDisclaimer"></p>
+    </article>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; BNM Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Malaysia BNM Rules &amp; Disclaimer (MY Only)</h3>
+      <p data-text="rulesBody1"></p>
+      <p data-text="rulesBody2"></p>
+      <p class="disclaimer" data-text="rulesDisclaimer"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,15 +384,20 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=my-dsr-loan&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=my-dsr-loan&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

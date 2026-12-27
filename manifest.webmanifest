@@ -1,6 +1,6 @@
 {
-  "name": "my-dsr-loan",
-  "short_name": "my-dsr-loan",
+  "name": "MY Mortgage DSR & Limit",
+  "short_name": "MY DSR Loan",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

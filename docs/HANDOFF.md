@@ -1,41 +1,40 @@
-# my-dsr-loan 接手紀錄
+# 交接紀錄（HANDOFF）
 
-## 施工前查核與適用條件
+- **專案名稱**：`my-dsr-loan`（MY Mortgage DSR & Limit / 馬來西亞房貸 DSR 與額度）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，`data-region="MY"`（Malaysia）
+- **版本標記**：`v001 · Beta`（`version.js` = `'v001'`，頁首純文字 `v001 · Beta by TaiOne`）
+- **發布狀態**：已完成全部硬防線、獨立唯讀評審團 2.1 驗收與乾淨本機 `git commit`；**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**（依 R162 / R181 單線解耦，本對話未執行 `gh repo create` 或 `git push`）。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 驗收與品質分數
 
-## 預覽編號
+- **評審團 2.1 實看截圖評分**：**92 / 100**（零 P0、零 P1；合規底線 R105 / R110 / R099 / R053 / R127 / R130 / R203 全數 Pass）
+- **順手完成之 P2 打磨**：
+  1. `#toast` 改錨定頂部安全區防遮擋底部動作鍵，並將 `#undoBtn` 最小高度調為 `44px`（R137）。
+  2. 修正 `ms` 馬來文下 `#heroOutput`（`unitMo: /bln`）與 `#prTerms`（`printTermsTpl`）單位字尾在地化，並補上 `.preset-btn[aria-pressed="true"]` 選中態高亮。
+  3. 桌機 `1280×800` 左欄間距收斂（`shRatio = 1.15`），手機 `390×844` `<header>` `44px`、`Inputs shRatio = 1.31`、`Results shRatio = 1.04`、零溢位與零小鈕。
+- **硬防線（最終編修後全綠複驗）**：
+  - `node tools/prepare-preview.mjs` → `Preview v001`
+  - `node --test tools/verify.mjs` → `19/19 pass, 0 fail, 0 skipped`
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs my-dsr-loan --strict` → `0 error(s), 0 warn(s)`
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs my-dsr-loan` → `8/8 gates PASS`
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+## 18 語系一句話公開清單簡介草稿（R040）
 
-## 歷史版本
-
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /my-dsr-loan/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 my-dsr-loan 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- **en**: Estimate Malaysia BNM mortgage DSR (60%–70%), max 35-year / age-70 tenure, and max home loan affordability offline.
+- **zh-TW**: 離線試算馬來西亞 BNM 房貸 DSR（60%–70% 上限）、35 年／70 歲年限限制與最高可貸額度及房價。
+- **zh-CN**: 离线试算马来西亚 BNM 房贷 DSR（60%–70% 上限）、35 年／70 岁年限限制与最高可贷额度及房价。
+- **ja**: マレーシアBNMの住宅ローンDSR（60%〜70%）・最長35年/70歳上限・借入可能額をオフライン試算。
+- **ko**: 말레이시아 BNM 주담대 DSR(60%~70%)·최대 35년/70세 상한·대출 한도를 오프라인으로 계산합니다.
+- **es**: Calcula sin conexión el DSR hipotecario BNM de Malasia (60%–70%), límite 35 años/70 edad y préstamo máximo.
+- **pt**: Estime offline o DSR imobiliário BNM da Malásia (60%–70%), teto de 35 anos/idade 70 e financiamento máximo.
+- **fr**: Estimez hors ligne le DSR immobilier BNM en Malaisie (60%–70%), la durée max 35 ans/70 ans et le prêt maximal.
+- **de**: Berechnet offline die malaysische BNM-Hypotheken-DSR (60%–70%), 35-Jahre-/Alter-70-Grenze und max. Kredithöhe.
+- **it**: Stima offline il DSR ipotecario BNM della Malesia (60%–70%), limite 35 anni/70 anni e mutuo massimo.
+- **ru**: Офлайн-расчёт DSR ипотеки BNM Малайзии (60%–70%), лимита 35 лет / 70 лет и макс. суммы кредита.
+- **tr**: Malezya BNM konut kredisi DSR (%60–%70), 35 yıl / 70 yaş sınırı ve azami kredi tutarını çevrimdışı hesaplayın.
+- **ar**: احسب دون اتصال نسبة خدمة الدين العقاري (60%–70%) وحد 35 عامًا/عمر 70 وأقصى قرض سكني في ماليزيا.
+- **hi**: मलेशिया BNM होम लोन DSR (60%–70%), 35 वर्ष / 70 आयु सीमा और अधिकतम ऋण क्षमता ऑफ़लाइन जांचें।
+- **bn**: মালয়েশিয়া BNM হোম লোন DSR (60%–70%), ৩৫ বছর / ৭০ বয়স সীমা ও সর্বোচ্চ ঋণ অফলাইনে হিসাব করুন।
+- **id**: Hitung DSR KPR BNM Malaysia (60%–70%), batas 35 tahun / usia 70, dan plafon kredit maksimum secara luring.
+- **vi**: Tính ngoại tuyến DSR vay mua nhà BNM Malaysia (60%–70%), giới hạn 35 năm / 70 tuổi và hạn mức vay tối đa.
+- **th**: คำนวณ DSR สินเชื่อบ้าน BNM มาเลเซีย (60%–70%) เกณฑ์ 35 ปี / อายุ 70 และวงเงินกู้สูงสุดแบบออฟไลน์

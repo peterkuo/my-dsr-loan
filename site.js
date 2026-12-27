@@ -1,8 +1,8 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Allow manual update reloads whenever the user explicitly confirms from the Help dialog.
 function canApplyUpdate() {
-  return count === 0;
+  return true;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||
