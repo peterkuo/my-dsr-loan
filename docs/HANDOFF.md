@@ -38,3 +38,11 @@
 - **id**: Hitung DSR KPR BNM Malaysia (60%–70%), batas 35 tahun / usia 70, dan plafon kredit maksimum secara luring.
 - **vi**: Tính ngoại tuyến DSR vay mua nhà BNM Malaysia (60%–70%), giới hạn 35 năm / 70 tuổi và hạn mức vay tối đa.
 - **th**: คำนวณ DSR สินเชื่อบ้าน BNM มาเลเซีย (60%–70%) เกณฑ์ 35 ปี / อายุ 70 และวงเงินกู้สูงสุดแบบออฟไลน์
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T13:09:38.429Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/my-dsr-loan（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/my-dsr-loan/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs my-dsr-loan --sync --queue` 投遞至 `webApps` 待合批收錄。
