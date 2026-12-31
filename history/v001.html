@@ -1,0 +1,2452 @@
+<!doctype html>
+<html lang="en" data-region="MY">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Malaysia Bank Negara (BNM) mortgage Debt Service Ratio (DSR 60%-70%), 35-year / age-70 tenure cap, and max home loan affordability calculator. 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MY Mortgage DSR &amp; Limit">
+  <meta property="og:description" content="Estimate Malaysia BNM mortgage DSR (60%-70%), max 35-year / age-70 tenure, and max home loan &amp; property price offline.">
+  <title>MY Mortgage DSR &amp; Limit</title>
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #243028;
+  --muted: #556359;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #8a5410;
+  --warn-bg: #fbf2e1;
+  --danger: #942b2b;
+  --danger-bg: #fae9e9;
+  --line: #dad8cd;
+  --radius: 13px;
+  --tap-min: 44px;
+  --top-gap: 24px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(14px, 2.2svh, 24px); }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
+
+* { box-sizing: border-box; }
+
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 74rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  flex: none;
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: var(--muted);
+  user-select: text;
+}
+.byline { opacity: 0.85; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.review-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid #e7cfa1;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.banner-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 13px;
+}
+
+.tabs button {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel {
+  display: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.panel.is-active { display: grid; }
+
+.mobile-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  text-align: start;
+}
+
+.chip-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+.chip-val { font-size: 1rem; color: var(--accent); margin-inline-start: auto; }
+.chip-dsr {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+@media (min-width: 960px) {
+  .tabs, .mobile-chip { display: none; }
+  body { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 12px; }
+  main { gap: 8px; }
+  .workspace {
+    grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+  }
+  .panel { display: grid; gap: 7px; }
+  .card { padding: 9px 13px; gap: 6px; }
+  .input-box { min-height: 38px; }
+  .input-box input { min-height: 36px; padding: 4px 0; }
+  .check-row { min-height: 36px; }
+  .helper-box summary { min-height: 38px; }
+  .right-col {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sec-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sec-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.grid-2-asym {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.field-lbl {
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.input-box:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.prefix {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  flex: none;
+}
+
+.input-box input {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-box input:focus { outline: none; }
+
+select {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.preset-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--accent);
+  flex: none;
+  margin: 0;
+}
+
+.helper-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 10px;
+}
+
+.helper-box summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.helper-box summary::before {
+  content: "+";
+  margin-inline-end: 7px;
+  font-weight: 700;
+}
+.helper-box[open] summary::before { content: "−"; }
+
+.helper-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-bottom: 10px;
+}
+
+.helper-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.field-hint {
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.seg-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.seg-btn {
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 6px 4px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-secondary {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.btn-sm { min-height: 44px; font-size: 0.84rem; }
+
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Results Panel */
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.status-badge.is-healthy { background: var(--accent-soft); color: var(--accent); }
+.status-badge.is-near { background: var(--warn-bg); color: var(--warn); }
+.status-badge.is-exceeded { background: var(--danger-bg); color: var(--danger); }
+.status-badge.is-empty { background: var(--surface-alt); color: var(--muted); }
+
+#heroOutput {
+  display: block;
+  font-size: clamp(1.85rem, 4.8vw, 2.45rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.hero-sub {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.gauge-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.gauge-pct { font-size: 0.86rem; font-weight: 700; color: var(--ink); }
+.gauge-svg { width: 100%; height: 24px; display: block; }
+
+.gauge-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-inline-end: 5px;
+}
+.dot-commit { background: #556359; }
+.dot-loan { background: #2f5746; }
+.dot-cap { background: #9a5b13; }
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 680px) {
+  .breakdown-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span { font-size: 0.72rem; color: var(--muted); }
+.bd-cell strong { font-size: 0.88rem; overflow-wrap: anywhere; }
+
+.num { font-variant-numeric: tabular-nums; }
+.accent-text { color: var(--accent); }
+
+.table-wrap { overflow-x: auto; }
+.tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+.tier-table th, .tier-table td {
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: end;
+  white-space: nowrap;
+}
+.tier-table th:first-child, .tier-table td:first-child { text-align: start; }
+.tier-table th {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tier-table tr.is-active {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.tier-table tr.is-active td:first-child { color: var(--accent); }
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.result-actions > button { flex: 1 1 8.5rem; font-size: 0.85rem; }
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.42;
+}
+
+.print-sheet { display: none; }
+
+@media (max-width: 520px) {
+  .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .tier-table { font-size: 0.76rem; }
+  .tier-table th, .tier-table td { padding: 6px 3px; }
+}
+
+/* Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+dialog h2 { margin: 0; font-size: 1.12rem; }
+dialog h3 { margin: 0.9rem 0 0.25rem; font-size: 0.98rem; }
+dialog p { margin-top: 0.25rem; font-size: 0.92rem; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block: 12px;
+}
+.lang-row label { font-size: 0.92rem; font-weight: 600; }
+#language { min-width: max(8.5rem, 130px); width: auto; }
+
+.help-section { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.25rem; padding-top: 1rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; margin-top: 12px; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+#toast {
+  position: fixed;
+  inset: calc(env(safe-area-inset-top, 0px) + 12px) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { display: inline-flex; opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+#undoBtn {
+  min-width: auto;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@page { size: A4; margin: 14mm; }
+@media print {
+  body { padding: 0; background: #fff; display: block; }
+  .topbar, .review-banner, .tabs, .workspace, dialog, #toast { display: none !important; }
+  .print-sheet { display: block !important; color: #111; }
+  .print-head { border-bottom: 2px solid #243028; padding-bottom: 10px; margin-bottom: 14px; }
+  .print-head h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.04em; color: #2f5746; }
+  .print-head p { margin: 4px 0 0; font-size: 0.84rem; color: #556359; }
+  .print-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .print-grid h2 { margin: 0 0 8px; font-size: 0.96rem; border-bottom: 1px solid #dad8cd; padding-bottom: 4px; }
+  .print-dl { margin: 0; display: grid; gap: 6px; font-size: 0.88rem; }
+  .print-dl > div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dotted #e2e0d5; padding-bottom: 4px; }
+  .print-dl dt { color: #556359; }
+  .print-dl dd { margin: 0; font-weight: 700; }
+  .print-disclaimer { margin-top: 18px; padding-top: 10px; border-top: 1px solid #dad8cd; font-size: 0.78rem; color: #556359; }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">MY Mortgage DSR &amp; Limit</strong>
+          <span class="region-pill" dir="ltr" data-text="regionBadge">MY</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; BNM Rules" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="banner-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.8"/></svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Inputs</button>
+      <button id="tabResults" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResults">DSR &amp; Limit</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="panel is-active" aria-labelledby="tabInputs">
+        <button id="mobileSummaryChip" type="button" class="mobile-chip" aria-label="View DSR &amp; Limit">
+          <span id="mobileChipLabel" class="chip-label" data-text="mobileLiveMax">Max Loan</span>
+          <strong id="mobileChipVal" class="chip-val num" dir="ltr">RM 0</strong>
+          <span id="mobileChipDsr" class="chip-dsr num" dir="ltr">0% DSR</span>
+        </button>
+
+        <div class="mode-switch" role="group" aria-label="Calculation mode">
+          <button id="modeEstimateBtn" type="button" class="mode-btn" data-mode="estimate" aria-pressed="true" data-text="modeEstimate">Estimate Max Loan</button>
+          <button id="modeTargetBtn" type="button" class="mode-btn" data-mode="target" aria-pressed="false" data-text="modeTarget">Check Target Property</button>
+        </div>
+
+        <section class="card input-card">
+          <h2 class="sec-title" data-text="secIncome">1. Net Monthly Income &amp; Age</h2>
+          <div class="grid-2-asym">
+            <label class="field">
+              <span class="field-lbl" data-text="netIncomeLabel">Primary Net Income (RM / mo)</span>
+              <div class="input-box">
+                <span class="prefix" dir="ltr">RM</span>
+                <input id="netIncomeInput" type="number" size="1" inputmode="decimal" min="0" max="100000000" step="100" value="6500" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="ageLabel">Applicant Age</span>
+              <div class="input-box">
+                <input id="ageInput" type="number" size="1" inputmode="numeric" min="18" max="69" step="1" value="32" dir="ltr">
+              </div>
+            </label>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Quick net income">
+            <button type="button" class="preset-btn" data-income="3500">3.5k</button>
+            <button type="button" class="preset-btn" data-income="5000">5k</button>
+            <button type="button" class="preset-btn" data-income="6500">6.5k</button>
+            <button type="button" class="preset-btn" data-income="10000">10k</button>
+            <button type="button" class="preset-btn" data-income="15000">15k</button>
+          </div>
+
+          <label class="check-row">
+            <input id="jointToggle" type="checkbox">
+            <span data-text="jointToggle">Include Joint Applicant (Co-borrower)</span>
+          </label>
+
+          <div id="jointFields" class="grid-2-asym" hidden>
+            <label class="field">
+              <span class="field-lbl" data-text="coIncomeLabel">Co-borrower Net Income (RM / mo)</span>
+              <div class="input-box">
+                <span class="prefix" dir="ltr">RM</span>
+                <input id="coIncomeInput" type="number" size="1" inputmode="decimal" min="0" max="100000000" step="100" value="4000" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="coAgeLabel">Co-borrower Age</span>
+              <div class="input-box">
+                <input id="coAgeInput" type="number" size="1" inputmode="numeric" min="18" max="69" step="1" value="31" dir="ltr">
+              </div>
+            </label>
+          </div>
+
+          <details id="grossHelper" class="helper-box">
+            <summary data-text="grossHelperSummary">Estimate Net Income from Gross Salary (EPF · SOCSO · EIS)</summary>
+            <div class="helper-body">
+              <div class="grid-3">
+                <label class="field">
+                  <span class="field-lbl" data-text="grossSalaryLabel">Gross Salary (RM / mo)</span>
+                  <div class="input-box">
+                    <input id="grossSalaryInput" type="number" size="1" inputmode="decimal" min="0" max="100000000" step="100" value="8000" dir="ltr">
+                  </div>
+                </label>
+                <label class="field">
+                  <span class="field-lbl" data-text="epfRateLabel">Employee EPF (%)</span>
+                  <div class="input-box">
+                    <input id="epfRateInput" type="number" size="1" inputmode="decimal" min="0" max="20" step="0.5" value="11" dir="ltr">
+                  </div>
+                </label>
+                <label class="field">
+                  <span class="field-lbl" data-text="pcbRateLabel">Est. Tax / PCB (%)</span>
+                  <div class="input-box">
+                    <input id="pcbRateInput" type="number" size="1" inputmode="decimal" min="0" max="35" step="0.5" value="3" dir="ltr">
+                  </div>
+                </label>
+              </div>
+              <p id="grossBreakdownText" class="helper-note num" dir="ltr"></p>
+              <button id="applyNetBtn" type="button" class="btn-secondary btn-sm" data-text="applyNetBtn">Apply Net to Income</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="card input-card">
+          <div class="sec-head">
+            <h2 class="sec-title" data-text="secCommitments">2. Monthly Commitments (CCRIS / CTOS)</h2>
+            <span id="commitmentsTotalText" class="sec-badge num" dir="ltr">RM 800</span>
+          </div>
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-lbl" data-text="carLoanLabel">Car / Hire Purchase (RM)</span>
+              <div class="input-box">
+                <input id="carInput" type="number" size="1" inputmode="decimal" min="0" max="10000000" step="50" value="550" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="ptptnLabel">PTPTN / Study Loan (RM)</span>
+              <div class="input-box">
+                <input id="ptptnInput" type="number" size="1" inputmode="decimal" min="0" max="10000000" step="50" value="150" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="cardMinLabel">Credit Card 5% Min (RM)</span>
+              <div class="input-box">
+                <input id="cardInput" type="number" size="1" inputmode="decimal" min="0" max="10000000" step="50" value="100" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="otherLoanLabel">Other Loans / Rent (RM)</span>
+              <div class="input-box">
+                <input id="otherInput" type="number" size="1" inputmode="decimal" min="0" max="10000000" step="50" value="0" dir="ltr">
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section class="card input-card">
+          <h2 class="sec-title" data-text="secLoanTerms">3. Loan Terms &amp; BNM Caps</h2>
+          <div id="targetPriceRow" class="field" hidden>
+            <label for="targetPriceInput" class="field-lbl" data-text="targetPriceLabel">Target Property Price (RM)</label>
+            <div class="input-box">
+              <span class="prefix" dir="ltr">RM</span>
+              <input id="targetPriceInput" type="number" size="1" inputmode="decimal" min="0" max="100000000" step="5000" value="550000" dir="ltr">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span class="field-lbl" data-text="rateLabel">Interest Rate (% p.a.)</span>
+              <div class="input-box">
+                <input id="rateInput" type="number" size="1" inputmode="decimal" min="0" max="15" step="0.05" value="4.10" dir="ltr">
+              </div>
+            </label>
+            <label class="field">
+              <span class="field-lbl" data-text="tenureLabel">Tenure (Years)</span>
+              <div class="input-box">
+                <input id="tenureInput" type="number" size="1" inputmode="numeric" min="1" max="35" step="1" value="35" dir="ltr">
+              </div>
+            </label>
+          </div>
+          <small id="tenureCapHint" class="field-hint num"></small>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-lbl" data-text="dsrCapLabel">Bank DSR Cap</span>
+              <div class="seg-row" role="group" aria-label="DSR Cap">
+                <button type="button" class="seg-btn" data-dsr="60" aria-pressed="false">60%</button>
+                <button type="button" class="seg-btn" data-dsr="65" aria-pressed="false">65%</button>
+                <button type="button" class="seg-btn" data-dsr="70" aria-pressed="true">70%</button>
+              </div>
+            </div>
+            <label class="field">
+              <span class="field-lbl" data-text="ltvLabel">Loan Margin (LTV)</span>
+              <select id="ltvSelect">
+                <option value="90" data-text="ltv90">90% (1st / 2nd Home)</option>
+                <option value="70" data-text="ltv70">70% (3rd+ Home)</option>
+                <option value="100" data-text="ltv100">100% (SJKP / Full)</option>
+              </select>
+            </label>
+          </div>
+          <small id="dsrSuggestHint" class="field-hint num"></small>
+
+          <div class="form-actions">
+            <button id="loadSampleBtn" type="button" class="btn-secondary" data-text="loadSample">Load Sample</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+          </div>
+        </section>
+      </section>
+
+      <section id="panelResults" class="panel right-col" aria-labelledby="tabResults">
+        <section class="card hero-card" aria-live="polite">
+          <div class="hero-head">
+            <span id="heroLabel" class="field-lbl">Max Home Loan Eligible</span>
+            <span id="statusBadge" class="status-badge is-healthy">Healthy DSR</span>
+          </div>
+          <div class="hero-metric">
+            <output id="heroOutput" class="num" dir="ltr">RM 0</output>
+          </div>
+          <p id="heroSub" class="hero-sub num"></p>
+
+          <div class="gauge-wrap">
+            <div class="gauge-head">
+              <span class="field-lbl" data-text="gaugeTitle">DSR Utilization Breakdown</span>
+              <span id="gaugePctText" class="num gauge-pct" dir="ltr">0.0% / 70%</span>
+            </div>
+            <svg id="dsrGaugeSvg" class="gauge-svg" viewBox="0 0 400 26" role="img" aria-label="DSR Utilization Bar">
+              <defs>
+                <clipPath id="gaugeClip"><rect x="0" y="6" width="400" height="14" rx="7"/></clipPath>
+              </defs>
+              <rect x="0" y="6" width="400" height="14" rx="7" fill="#ebe8dd"/>
+              <g clip-path="url(#gaugeClip)">
+                <rect id="gaugeCommitBar" x="0" y="6" width="0" height="14" fill="#556359"/>
+                <rect id="gaugeLoanBar" x="0" y="6" width="0" height="14" fill="#2f5746"/>
+              </g>
+              <line id="gaugeCapLine" x1="280" y1="2" x2="280" y2="24" stroke="#9a5b13" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div class="gauge-legend">
+              <span><i class="dot dot-commit"></i><span data-text="gaugeCommit">Commitments</span>: <strong id="legCommit" class="num" dir="ltr">RM 0</strong></span>
+              <span><i class="dot dot-loan"></i><span data-text="gaugeMortgage">Mortgage</span>: <strong id="legLoan" class="num" dir="ltr">RM 0</strong></span>
+              <span><i class="dot dot-cap"></i><span id="legCapLabel">70% Cap</span>: <strong id="legCap" class="num" dir="ltr">RM 0</strong></span>
+            </div>
+          </div>
+
+          <div class="breakdown-grid">
+            <div class="bd-cell">
+              <span data-text="bdInstalment">Monthly Instalment</span>
+              <strong id="bdInstalment" class="num" dir="ltr">RM 0</strong>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdLoan">Loan Principal</span>
+              <strong id="bdLoan" class="num" dir="ltr">RM 0</strong>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdProperty">Property Price</span>
+              <strong id="bdProperty" class="num accent-text" dir="ltr">RM 0</strong>
+            </div>
+            <div class="bd-cell">
+              <span data-text="bdDownpayment">Min Downpayment</span>
+              <strong id="bdDownpayment" class="num" dir="ltr">RM 0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card tier-card">
+          <h2 class="sec-title" data-text="tierTitle">Bank DSR Cap Comparison (60% · 65% · 70%)</h2>
+          <div class="table-wrap">
+            <table class="tier-table">
+              <thead>
+                <tr>
+                  <th data-text="tierColCap">DSR</th>
+                  <th data-text="tierColPmt">Instalment</th>
+                  <th data-text="tierColLoan">Max Loan</th>
+                  <th data-text="tierColProp">Max Property</th>
+                </tr>
+              </thead>
+              <tbody id="tierTableBody" class="num"></tbody>
+            </table>
+          </div>
+
+          <div class="result-actions">
+            <button id="share" type="button" class="btn-primary" data-role="share">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+              <span data-text="share">Share Result</span>
+            </button>
+            <button id="copySummary" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">Copy Summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span data-text="printPdf">Print / A4 PDF</span>
+            </button>
+          </div>
+        </section>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
+
+    <article id="printSheet" class="print-sheet" aria-hidden="true">
+      <header class="print-head">
+        <h1 data-text="printTitle">MALAYSIA MORTGAGE DSR &amp; AFFORDABILITY SUMMARY</h1>
+        <p data-text="printMeta">Generated locally · BNM Guidelines (2025–2026) · Not formal credit approval</p>
+      </header>
+      <div class="print-grid">
+        <div>
+          <h2 data-text="printInputs">Applicant Profile</h2>
+          <dl class="print-dl num">
+            <div><dt data-text="printNetIncome">Total Net Monthly Income</dt><dd id="prIncome"></dd></div>
+            <div><dt data-text="printCommitments">Existing Monthly Commitments</dt><dd id="prCommit"></dd></div>
+            <div><dt data-text="printTenureRate">Tenure &amp; Interest Rate</dt><dd id="prTerms"></dd></div>
+            <div><dt data-text="printMaturity">Estimated Loan Maturity</dt><dd id="prMaturity"></dd></div>
+          </dl>
+        </div>
+        <div>
+          <h2 data-text="printSummary">Key Financing Figures</h2>
+          <dl class="print-dl num">
+            <div><dt data-text="dsrCapLabel">Bank DSR Cap</dt><dd id="prDsr"></dd></div>
+            <div><dt data-text="bdInstalment">Monthly Instalment</dt><dd id="prPmt"></dd></div>
+            <div><dt data-text="bdLoan">Loan Principal</dt><dd id="prLoan"></dd></div>
+            <div><dt data-text="bdProperty">Property Price</dt><dd id="prProp"></dd></div>
+            <div><dt data-text="bdDownpayment">Min Downpayment</dt><dd id="prDown"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="print-disclaimer" data-text="rulesDisclaimer"></p>
+    </article>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; BNM Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Malaysia BNM Rules &amp; Disclaimer (MY Only)</h3>
+      <p data-text="rulesBody1"></p>
+      <p data-text="rulesBody2"></p>
+      <p class="disclaimer" data-text="rulesDisclaimer"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=my-dsr-loan&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Malaysia-specific app: UI supports Bahasa Melayu (ms) and English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "MY Mortgage DSR & Limit",
+    "regionBadge": "MY",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & BNM Rules",
+    "close": "Close",
+    "reviewBanner": "Notice: Law reference window ({reviewDue}) has passed. Verify latest Bank Negara Malaysia & bank guidelines; calculator remains open for reference.",
+    "tabInputs": "Inputs",
+    "tabResults": "DSR & Limit",
+    "mobileLiveMax": "Max Loan",
+    "mobileLiveTarget": "Target DSR",
+    "modeEstimate": "Estimate Max Loan",
+    "modeTarget": "Check Target Property",
+    "secIncome": "1. Net Monthly Income & Age",
+    "netIncomeLabel": "Primary Net Income (RM / mo)",
+    "ageLabel": "Applicant Age",
+    "jointToggle": "Include Joint Applicant (Co-borrower)",
+    "coIncomeLabel": "Co-borrower Net Income (RM / mo)",
+    "coAgeLabel": "Co-borrower Age",
+    "grossHelperSummary": "Estimate Net Income from Gross Salary (EPF · SOCSO · EIS)",
+    "grossSalaryLabel": "Gross Salary (RM / mo)",
+    "epfRateLabel": "Employee EPF (%)",
+    "pcbRateLabel": "Est. Tax / PCB (%)",
+    "grossBreakdown": "Est. Deductions: EPF {epf} · SOCSO/EIS {ins} · Tax {tax} → Net {net}",
+    "applyNetBtn": "Apply Net to Income",
+    "secCommitments": "2. Monthly Commitments (CCRIS / CTOS)",
+    "carLoanLabel": "Car / Hire Purchase (RM)",
+    "ptptnLabel": "PTPTN / Study Loan (RM)",
+    "cardMinLabel": "Credit Card 5% Min (RM)",
+    "otherLoanLabel": "Other Loans / Rent (RM)",
+    "commitmentsTotal": "Total Monthly Commitments: {total} ({pct}% of net)",
+    "secLoanTerms": "3. Loan Terms & BNM Caps",
+    "targetPriceLabel": "Target Property Price (RM)",
+    "rateLabel": "Interest Rate (% p.a.)",
+    "tenureLabel": "Tenure (Years)",
+    "tenureCapHint": "BNM Cap: max {max} yrs (min 35 yrs or age 70 · matures {date})",
+    "dsrCapLabel": "Bank DSR Cap",
+    "dsrSuggestHint": "Typical bank guideline for {income}: ~{suggested}% DSR",
+    "ltvLabel": "Loan Margin (LTV)",
+    "ltv90": "90% (1st / 2nd Home)",
+    "ltv70": "70% (3rd+ Home)",
+    "ltv100": "100% (SJKP / Full)",
+    "loadSample": "Load Sample",
+    "resetBtn": "Reset",
+    "sampleLoaded": "KL buyer sample loaded.",
+    "resetDone": "Inputs cleared.",
+    "netApplied": "Estimated net income applied.",
+    "undo": "Undo",
+    "restored": "Previous inputs restored.",
+    "statusHealthy": "Healthy DSR",
+    "statusNear": "Near Bank Cap",
+    "statusExceeded": "Exceeds DSR Cap",
+    "statusEmpty": "Enter Income",
+    "heroLabelEstimate": "Max Home Loan Eligible",
+    "heroLabelTarget": "Est. Monthly Instalment",
+    "heroSubEstimate": "Max Property ({ltv}% LTV): {prop} · Max Instalment: {pmt}/mo",
+    "heroSubTargetPass": "Resulting DSR: {dsr}% ≤ {cap}% cap · Remaining buffer: {buf}/mo",
+    "heroSubTargetFail": "Resulting DSR: {dsr}% > {cap}% cap · Need +{gap}/mo net income",
+    "heroSubEmpty": "Enter net monthly income to estimate your BNM DSR limit.",
+    "gaugeTitle": "DSR Utilization Breakdown",
+    "gaugeCommit": "Commitments",
+    "gaugeMortgage": "Mortgage",
+    "gaugeCap": "{cap}% Cap",
+    "bdInstalment": "Monthly Instalment",
+    "bdLoan": "Loan Principal",
+    "bdProperty": "Property Price",
+    "bdDownpayment": "Min Downpayment",
+    "tierTitle": "Bank DSR Cap Comparison (60% · 65% · 70%)",
+    "tierColCap": "DSR",
+    "tierColPmt": "Instalment",
+    "tierColLoan": "Max Loan",
+    "tierColProp": "Max Property",
+    "tierActive": "Now",
+    "share": "Share Result",
+    "copySummary": "Copy Summary",
+    "printPdf": "Print / A4 PDF",
+    "copied": "DSR summary copied.",
+    "shareCopied": "Result & link copied.",
+    "shareFailed": "Could not copy. Select text manually.",
+    "copyFallback": "Copy failed. Please select text from screen.",
+    "disclaimerShort": "Local estimate only (Malaysia BNM Responsible Financing rules, 2025–2026). Not formal financial, credit, or legal advice; actual approval depends on bank underwriting & CCRIS/CTOS.",
+    "rulesHeading": "Malaysia BNM Rules & Disclaimer (MY Only)",
+    "rulesBody1": "Debt Service Ratio (DSR) = (Existing Monthly Commitments + New Monthly Mortgage Instalment) ÷ Net Monthly Income. Most Malaysian banks cap DSR around 60%–70% depending on net income bracket and credit score.",
+    "rulesBody2": "Under Bank Negara Malaysia (BNM) Responsible Financing guidelines, residential mortgage tenure is capped at 35 years or applicant age 70, whichever is shorter. A 3rd residential mortgage is generally capped at 70% LTV.",
+    "rulesDisclaimer": "For personal offline reference only. Not official banking, financial, or legal advice. Source: Bank Negara Malaysia (BNM), 2025–2026.",
+    "printTitle": "MALAYSIA MORTGAGE DSR & AFFORDABILITY SUMMARY",
+    "printMeta": "Generated locally · BNM Guidelines (2025–2026) · Not formal credit approval",
+    "printInputs": "Applicant Profile",
+    "printNetIncome": "Total Net Monthly Income",
+    "printCommitments": "Existing Monthly Commitments",
+    "printTenureRate": "Tenure & Interest Rate",
+    "printSummary": "Key Financing Figures",
+    "printMaturity": "Estimated Loan Maturity",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "shareLineEstimate": "MY Mortgage DSR ({dsr}% cap): Max Loan {loan} · Max Property {prop} ({ltv}% LTV, {yrs} yrs @ {rate}%)",
+    "shareLineTarget": "MY Mortgage Check ({prop}): Instalment {pmt}/mo · DSR {dsr}% (Cap {cap}%)",
+    "unitMo": "/mo",
+    "printTermsTpl": "{yrs} yrs @ {rate}% p.a. ({ltv}% LTV)"
+  },
+  "ms": {
+    "name": "Bahasa Melayu",
+    "appTitle": "DSR & Had Pinjaman MY",
+    "regionBadge": "MY",
+    "language": "Bahasa",
+    "auto": "Automatik",
+    "help": "Bantuan & Garis Panduan BNM",
+    "close": "Tutup",
+    "reviewBanner": "Perhatian: Tempoh semakan rujukan ({reviewDue}) telah berlalu. Sila rujuk pengumuman terkini Bank Negara Malaysia & bank; kalkulator kekal dibuka.",
+    "tabInputs": "Input",
+    "tabResults": "DSR & Had",
+    "mobileLiveMax": "Had Pinjaman",
+    "mobileLiveTarget": "DSR Sasaran",
+    "modeEstimate": "Anggar Had Pinjaman",
+    "modeTarget": "Semak Harga Hartanah",
+    "secIncome": "1. Pendapatan Bersih & Umur",
+    "netIncomeLabel": "Pendapatan Bersih Utama (RM / bln)",
+    "ageLabel": "Umur Pemohon",
+    "jointToggle": "Tambah Pemohon Bersama",
+    "coIncomeLabel": "Pendapatan Bersih Bersama (RM / bln)",
+    "coAgeLabel": "Umur Pemohon Bersama",
+    "grossHelperSummary": "Anggar Bersih daripada Gaji Kasar (KWSP · PERKESO · SIP)",
+    "grossSalaryLabel": "Gaji Kasar (RM / bln)",
+    "epfRateLabel": "Caruman KWSP Pekerja (%)",
+    "pcbRateLabel": "Anggaran Cukai / PCB (%)",
+    "grossBreakdown": "Anggaran Potongan: KWSP {epf} · PERKESO/SIP {ins} · Cukai {tax} → Bersih {net}",
+    "applyNetBtn": "Guna Nilai Bersih",
+    "secCommitments": "2. Komitmen Bulanan (CCRIS / CTOS)",
+    "carLoanLabel": "Pinjaman Kereta (RM)",
+    "ptptnLabel": "PTPTN / Pendidikan (RM)",
+    "cardMinLabel": "Kad Kredit 5% Min (RM)",
+    "otherLoanLabel": "Pinjaman Lain / Sewa (RM)",
+    "commitmentsTotal": "Jumlah Komitmen Bulanan: {total} ({pct}% drpd bersih)",
+    "secLoanTerms": "3. Tempoh & Had BNM",
+    "targetPriceLabel": "Harga Hartanah Sasaran (RM)",
+    "rateLabel": "Kadar Faedah (% setahun)",
+    "tenureLabel": "Tempoh (Tahun)",
+    "tenureCapHint": "Had BNM: maks {max} thn (35 thn atau umur 70 · matang {date})",
+    "dsrCapLabel": "Had DSR Bank",
+    "dsrSuggestHint": "Panduan lazim bank bagi {income}: ~{suggested}% DSR",
+    "ltvLabel": "Margin Pinjaman (LTV)",
+    "ltv90": "90% (Rumah ke-1 / ke-2)",
+    "ltv70": "70% (Rumah ke-3+)",
+    "ltv100": "100% (SJKP / Penuh)",
+    "loadSample": "Muat Contoh",
+    "resetBtn": "Tetap Semula",
+    "sampleLoaded": "Contoh pembeli KL dimuatkan.",
+    "resetDone": "Input dikosongkan.",
+    "netApplied": "Anggaran pendapatan bersih digunakan.",
+    "undo": "Buat Asal",
+    "restored": "Input terdahulu dipulihkan.",
+    "statusHealthy": "DSR Sihat",
+    "statusNear": "Hampir Had Bank",
+    "statusExceeded": "Melebihi Had DSR",
+    "statusEmpty": "Masukkan Pendapatan",
+    "heroLabelEstimate": "Had Pinjaman Perumahan Maksimum",
+    "heroLabelTarget": "Anggaran Ansuran Bulanan",
+    "heroSubEstimate": "Harga Hartanah Maks ({ltv}% LTV): {prop} · Ansuran Maks: {pmt}/bln",
+    "heroSubTargetPass": "DSR Terkini: {dsr}% ≤ had {cap}% · Baki ruang: {buf}/bln",
+    "heroSubTargetFail": "DSR Terkini: {dsr}% > had {cap}% · Perlu +{gap}/bln pendapatan bersih",
+    "heroSubEmpty": "Masukkan pendapatan bersih bulanan untuk mengira had DSR BNM anda.",
+    "gaugeTitle": "Pecahan Penggunaan DSR",
+    "gaugeCommit": "Komitmen",
+    "gaugeMortgage": "Pinjaman Rumah",
+    "gaugeCap": "Had {cap}%",
+    "bdInstalment": "Ansuran Bulanan",
+    "bdLoan": "Prinsipal Pinjaman",
+    "bdProperty": "Harga Hartanah",
+    "bdDownpayment": "Deposit Minimum",
+    "tierTitle": "Perbandingan Had DSR Bank (60% · 65% · 70%)",
+    "tierColCap": "DSR",
+    "tierColPmt": "Ansuran",
+    "tierColLoan": "Pinjaman",
+    "tierColProp": "Hartanah",
+    "tierActive": "Kini",
+    "share": "Kongsi Keputusan",
+    "copySummary": "Salin Ringkasan",
+    "printPdf": "Cetak / PDF A4",
+    "copied": "Ringkasan DSR disalin.",
+    "shareCopied": "Keputusan & pautan disalin.",
+    "shareFailed": "Gagal menyalin. Sila salin teks secara manual.",
+    "copyFallback": "Gagal menyalin. Sila pilih teks di skrin.",
+    "disclaimerShort": "Anggaran tempatan sahaja (garis panduan Pembiayaan Bertanggungjawab BNM Malaysia, 2025–2026). Bukan nasihat kewangan, kredit atau undang-undang rasmi; kelulusan bergantung pada penilaian bank & CCRIS/CTOS.",
+    "rulesHeading": "Peraturan BNM Malaysia & Penafian (MY Sahaja)",
+    "rulesBody1": "Nisbah Khidmat Hutang (DSR) = (Komitmen Bulanan Sedia Ada + Ansuran Pinjaman Baharu) ÷ Pendapatan Bersih Bulanan. Kebanyakan bank di Malaysia menetapkan had DSR sekitar 60%–70% mengikut julat pendapatan dan rekod kredit.",
+    "rulesBody2": "Di bawah garis panduan Pembiayaan Bertanggungjawab Bank Negara Malaysia (BNM), tempoh pinjaman perumahan dihadkan kepada 35 tahun atau umur pemohon 70 tahun, mengikut mana yang lebih pendek. Hartanah kediaman ke-3 lazimnya dihadkan kepada 70% LTV.",
+    "rulesDisclaimer": "Untuk rujukan luar talian peribadi sahaja. Bukan nasihat perbankan, kewangan atau perundangan rasmi. Sumber: Bank Negara Malaysia (BNM), 2025–2026.",
+    "printTitle": "RINGKASAN DSR & KELAYAKAN PINJAMAN PERUMAHAN MALAYSIA",
+    "printMeta": "Dijana secara tempatan · Garis Panduan BNM (2025–2026) · Bukan kelulusan kredit rasmi",
+    "printInputs": "Profil Pemohon",
+    "printNetIncome": "Jumlah Pendapatan Bersih Bulanan",
+    "printCommitments": "Komitmen Bulanan Sedia Ada",
+    "printTenureRate": "Tempoh & Kadar Faedah",
+    "printSummary": "Angka Pembiayaan Utama",
+    "printMaturity": "Anggaran Matang Pinjaman",
+    "moreApps": "Aplikasi lain oleh TaiOne ↗",
+    "moreAppsAria": "Aplikasi lain oleh TaiOne (buka di tab baharu)",
+    "pastTitle": "Sejarah versi",
+    "pastCurrent": "Versi semasa",
+    "pastHint": "Buka versi tetap dalam tab baharu dengan tetapan berasingan, atau muat turun fail HTML. Aplikasi semasa tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Muat turun",
+    "pastAll": "Tunjuk semua versi",
+    "pastLoading": "Memuatkan…",
+    "pastEmpty": "Tiada versi terdahulu.",
+    "pastUnavailable": "Sambung ke internet dan buka semula sejarah versi untuk mencuba lagi.",
+    "installApple": "Dalam Safari, ketik Kongsi → Tambah ke Skrin Utama → Tambah.",
+    "installAndroid": "Dalam Chrome, buka menu ⋮ dan pilih Pasang atau Tambah ke skrin utama. Ikut arahan.",
+    "download": "Muat turun HTML luar talian",
+    "browserUpdates": "Pelayar anda menyemak kemas kini apabila anda membuka halaman ini.",
+    "updates": "Untuk mengemas kini aplikasi terpasang ini, pilih “Semak kemas kini dan pasang”. Versi baharu berkuat kuasa apabila dibuka semula.",
+    "downloadHelp": "Simpan versi semasa sebagai fail HTML luar talian. Ini tidak mengemas kini aplikasi terpasang. Muat turun semula untuk versi lebih baharu.",
+    "fixedVersion": "Fail HTML ini tidak mengemas kini dirinya sendiri walaupun dalam talian. Muat turun semula untuk versi baharu.",
+    "author": "TaiOne berbunyi seperti Taiwan. Jika alat kecil ini memudahkan hari anda, semoga ia membawa Taiwan lebih dekat di hati anda.",
+    "feedback": "Lapor isu / cadangan / permintaan",
+    "checkUpdate": "Semak kemas kini dan pasang",
+    "checking": "Menyemak…",
+    "latest": "Sudah terkini.",
+    "updated": "Kemas kini disimpan. Ia akan digunakan apabila anda membuka semula aplikasi.",
+    "updateFailed": "Kemas kini gagal. Cuba lagi apabila dalam talian.",
+    "shareLineEstimate": "DSR Pinjaman MY (had {dsr}%): Pinjaman Maks {loan} · Hartanah Maks {prop} ({ltv}% LTV, {yrs} thn @ {rate}%)",
+    "shareLineTarget": "Semakan Pinjaman MY ({prop}): Ansuran {pmt}/bln · DSR {dsr}% (Had {cap}%)",
+    "unitMo": "/bln",
+    "printTermsTpl": "{yrs} thn @ {rate}% setahun ({ltv}% LTV)"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zsm') return 'ms';
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Malaysia Bank Negara (BNM) DSR & Home Loan Affordability Engine.
+// All monetary values are computed in integer sen (1 RM = 100 sen) for zero-drift conservation.
+// Tenure cap & maturity date checks use Date.UTC() for DST immunity.
+
+const LAW_META = Object.freeze({
+  region: 'MY',
+  taxYear: '2025-2026',
+  effectiveFrom: '2023-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'Bank Negara Malaysia (BNM) — Policy Document on Responsible Financing',
+  officialUrl: 'https://www.bnm.gov.my/'
+});
+
+const BNM_MAX_TENURE_YEARS = 35;
+const BNM_MAX_AGE = 70;
+const MIN_APPLICANT_AGE = 18;
+const MAX_APPLICANT_AGE = 69;
+const MAX_RM = 100_000_000;
+const MAX_SEN = MAX_RM * 100;
+const DSR_TIERS = Object.freeze([60, 65, 70]);
+const LTV_PRESETS = Object.freeze([90, 70, 100]);
+
+function clampInt(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function clampFloat(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function toSen(rmVal, fallbackRm = 0) {
+  const n = Number(rmVal);
+  if (!Number.isFinite(n)) return Math.round(fallbackRm * 100);
+  return Math.min(MAX_SEN, Math.max(0, Math.round(n * 100)));
+}
+
+function fromSen(senVal) {
+  return Math.round(Number(senVal) || 0) / 100;
+}
+
+function parseIsoUtcMs(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+  if (!m) return NaN;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function isReviewOverdue(now = new Date()) {
+  const dueMs = parseIsoUtcMs(LAW_META.reviewDue);
+  if (!Number.isFinite(dueMs)) return false;
+  const d = now instanceof Date ? now : new Date(now);
+  const todayUtcMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return todayUtcMs > dueMs;
+}
+
+function computeBnmMaxTenure(ageInput) {
+  const age = clampInt(ageInput, MIN_APPLICANT_AGE, MAX_APPLICANT_AGE, 32);
+  const remainingTo70 = Math.max(1, BNM_MAX_AGE - age);
+  return {
+    age,
+    maxTenureYears: Math.min(BNM_MAX_TENURE_YEARS, remainingTo70),
+    cappedByAge: remainingTo70 < BNM_MAX_TENURE_YEARS
+  };
+}
+
+function estimateMaturityUtc(tenureYears, baseDate = new Date()) {
+  const years = clampInt(tenureYears, 1, BNM_MAX_TENURE_YEARS, 35);
+  const d = baseDate instanceof Date ? baseDate : new Date(baseDate);
+  const y = d.getUTCFullYear() + years;
+  const m = d.getUTCMonth();
+  const day = d.getUTCDate();
+  const lastDayOfMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(day, lastDayOfMonth);
+  const ms = Date.UTC(y, m, clampedDay);
+  const out = new Date(ms);
+  return {
+    year: out.getUTCFullYear(),
+    month: out.getUTCMonth() + 1,
+    day: out.getUTCDate(),
+    iso: out.toISOString().slice(0, 10)
+  };
+}
+
+function suggestDsrCapByIncomeSen(totalNetIncomeSen) {
+  const rm = fromSen(totalNetIncomeSen);
+  if (rm < 3000) return 60;
+  if (rm < 5000) return 65;
+  return 70;
+}
+
+// Approximate employee statutory deductions (EPF 11% / 5.5% age>=60 + SOCSO & EIS capped at RM 6,000 ceiling + optional tax %).
+function estimateNetFromGrossSen(grossSenInput, ageInput = 32, epfRatePct = 11, extraTaxPct = 0) {
+  const grossSen = clampInt(grossSenInput, 0, MAX_SEN, 0);
+  const age = clampInt(ageInput, MIN_APPLICANT_AGE, MAX_APPLICANT_AGE, 32);
+  const epfPct = clampFloat(epfRatePct, 0, 20, age >= 60 ? 5.5 : 11);
+  const taxPct = clampFloat(extraTaxPct, 0, 35, 0);
+
+  const epfSen = Math.round(grossSen * (epfPct / 100));
+  const insuredWageCapSen = 600_000; // RM 6,000 PERKESO/EIS ceiling (Oct 2024)
+  const insurableSen = Math.min(grossSen, insuredWageCapSen);
+  const socsoSen = Math.round(insurableSen * 0.005);
+  const eisSen = age >= 60 ? 0 : Math.round(insurableSen * 0.002);
+  const taxSen = Math.round(grossSen * (taxPct / 100));
+  const totalDeductionsSen = Math.min(grossSen, epfSen + socsoSen + eisSen + taxSen);
+  const netSen = grossSen - totalDeductionsSen;
+
+  return {
+    grossSen,
+    epfSen,
+    socsoSen,
+    eisSen,
+    taxSen,
+    totalDeductionsSen,
+    netSen
+  };
+}
+
+function maxLoanFromInstalment(instalmentSen, annualRatePct, tenureYears) {
+  const pmt = Math.max(0, Math.round(Number(instalmentSen) || 0));
+  const years = clampInt(tenureYears, 1, BNM_MAX_TENURE_YEARS, 35);
+  const months = years * 12;
+  if (pmt <= 0) return 0;
+  const rate = clampFloat(annualRatePct, 0, 25, 4.1);
+  const r = rate / 100 / 12;
+  if (r === 0) return Math.min(MAX_SEN, pmt * months);
+  const pvFactor = (1 - Math.pow(1 + r, -months)) / r;
+  return Math.min(MAX_SEN, Math.round(pmt * pvFactor));
+}
+
+function instalmentFromLoan(loanSen, annualRatePct, tenureYears) {
+  const principal = Math.max(0, Math.round(Number(loanSen) || 0));
+  const years = clampInt(tenureYears, 1, BNM_MAX_TENURE_YEARS, 35);
+  const months = years * 12;
+  if (principal <= 0) return 0;
+  const rate = clampFloat(annualRatePct, 0, 25, 4.1);
+  const r = rate / 100 / 12;
+  if (r === 0) return Math.round(principal / months);
+  const pow = Math.pow(1 + r, months);
+  return Math.round((principal * r * pow) / (pow - 1));
+}
+
+function normalizeConfig(input = {}) {
+  const mode = input.mode === 'target' ? 'target' : 'estimate';
+  const netIncomeSen = clampInt(input.netIncomeSen, 0, MAX_SEN, 650_000);
+  const jointEnabled = Boolean(input.jointEnabled);
+  const coIncomeSen = jointEnabled ? clampInt(input.coIncomeSen, 0, MAX_SEN, 0) : 0;
+  const age = clampInt(input.age, MIN_APPLICANT_AGE, MAX_APPLICANT_AGE, 32);
+  const coAge = jointEnabled ? clampInt(input.coAge, MIN_APPLICANT_AGE, MAX_APPLICANT_AGE, 32) : age;
+  // Conservative joint tenure uses the older applicant's age cap unless user sets lower tenure.
+  const effectiveAgeForCap = jointEnabled ? Math.max(age, coAge) : age;
+  const bnmCap = computeBnmMaxTenure(effectiveAgeForCap);
+  const tenureYears = clampInt(input.tenureYears, 1, bnmCap.maxTenureYears, bnmCap.maxTenureYears);
+
+  const carSen = clampInt(input.carSen, 0, MAX_SEN, 55_000);
+  const ptptnSen = clampInt(input.ptptnSen, 0, MAX_SEN, 15_000);
+  const cardSen = clampInt(input.cardSen, 0, MAX_SEN, 10_000);
+  const otherSen = clampInt(input.otherSen, 0, MAX_SEN, 0);
+
+  const interestRate = Number(clampFloat(input.interestRate, 0, 15, 4.1).toFixed(2));
+  const dsrCapPct = clampInt(input.dsrCapPct, 20, 85, 70);
+  const ltvPct = clampInt(input.ltvPct, 10, 100, 90);
+  const targetPriceSen = clampInt(input.targetPriceSen, 0, MAX_SEN, 55_000_000);
+
+  return {
+    mode,
+    netIncomeSen,
+    jointEnabled,
+    coIncomeSen,
+    age,
+    coAge,
+    effectiveAgeForCap,
+    bnmMaxTenureYears: bnmCap.maxTenureYears,
+    cappedByAge: bnmCap.cappedByAge,
+    tenureYears,
+    carSen,
+    ptptnSen,
+    cardSen,
+    otherSen,
+    interestRate,
+    dsrCapPct,
+    ltvPct,
+    targetPriceSen
+  };
+}
+
+function evaluateDsr(input = {}, baseDate = new Date()) {
+  const cfg = normalizeConfig(input);
+  const totalIncomeSen = cfg.netIncomeSen + cfg.coIncomeSen;
+  const totalCommitmentsSen = cfg.carSen + cfg.ptptnSen + cfg.cardSen + cfg.otherSen;
+  const currentDsrPct = totalIncomeSen > 0 ? (totalCommitmentsSen / totalIncomeSen) * 100 : (totalCommitmentsSen > 0 ? 100 : 0);
+
+  const maxAllowableDebtSen = Math.floor((totalIncomeSen * cfg.dsrCapPct) / 100);
+  const maxInstalmentSen = Math.max(0, maxAllowableDebtSen - totalCommitmentsSen);
+  const maxLoanSen = maxLoanFromInstalment(maxInstalmentSen, cfg.interestRate, cfg.tenureYears);
+  const maxPropertySen = cfg.ltvPct > 0 ? Math.round((maxLoanSen * 100) / cfg.ltvPct) : maxLoanSen;
+  const minDownpaymentSen = Math.max(0, maxPropertySen - maxLoanSen);
+
+  // Target property check calculations
+  const targetLoanSen = Math.round((cfg.targetPriceSen * cfg.ltvPct) / 100);
+  const targetDownpaymentSen = cfg.targetPriceSen - targetLoanSen;
+  const targetInstalmentSen = instalmentFromLoan(targetLoanSen, cfg.interestRate, cfg.tenureYears);
+  const targetTotalDebtSen = totalCommitmentsSen + targetInstalmentSen;
+  const targetDsrPct = totalIncomeSen > 0 ? (targetTotalDebtSen / totalIncomeSen) * 100 : (targetTotalDebtSen > 0 ? 100 : 0);
+  const requiredIncomeSen = cfg.dsrCapPct > 0 ? Math.ceil((targetTotalDebtSen * 100) / cfg.dsrCapPct) : 0;
+  const incomeGapSen = Math.max(0, requiredIncomeSen - totalIncomeSen);
+
+  // Total interest over full tenure for the active loan scenario
+  const activeLoanSen = cfg.mode === 'target' ? targetLoanSen : maxLoanSen;
+  const activeInstalmentSen = cfg.mode === 'target' ? targetInstalmentSen : maxInstalmentSen;
+  const totalRepaymentSen = activeInstalmentSen * cfg.tenureYears * 12;
+  const totalInterestSen = Math.max(0, totalRepaymentSen - activeLoanSen);
+
+  const tierComparison = DSR_TIERS.map(cap => {
+    const capDebtSen = Math.floor((totalIncomeSen * cap) / 100);
+    const capInstalmentSen = Math.max(0, capDebtSen - totalCommitmentsSen);
+    const capLoanSen = maxLoanFromInstalment(capInstalmentSen, cfg.interestRate, cfg.tenureYears);
+    const capPropertySen = cfg.ltvPct > 0 ? Math.round((capLoanSen * 100) / cfg.ltvPct) : capLoanSen;
+    return {
+      capPct: cap,
+      maxAllowableDebtSen: capDebtSen,
+      maxInstalmentSen: capInstalmentSen,
+      maxLoanSen: capLoanSen,
+      maxPropertySen: capPropertySen,
+      feasible: capInstalmentSen > 0 && (cfg.mode !== 'target' || targetInstalmentSen <= capInstalmentSen)
+    };
+  });
+
+  const activeDsrPct = cfg.mode === 'target' ? targetDsrPct : (totalIncomeSen > 0 ? ((totalCommitmentsSen + maxInstalmentSen) / totalIncomeSen) * 100 : 0);
+  let status = 'healthy';
+  if (totalIncomeSen <= 0) {
+    status = 'empty';
+  } else if (cfg.mode === 'target') {
+    if (targetDsrPct > cfg.dsrCapPct + 0.05) status = 'exceeded';
+    else if (targetDsrPct >= cfg.dsrCapPct - 5) status = 'near';
+    else status = 'healthy';
+  } else {
+    if (maxInstalmentSen <= 0) status = 'exceeded';
+    else if (currentDsrPct >= cfg.dsrCapPct - 10) status = 'near';
+    else status = 'healthy';
+  }
+
+  return {
+    config: cfg,
+    totalIncomeSen,
+    totalCommitmentsSen,
+    currentDsrPct,
+    maxAllowableDebtSen,
+    maxInstalmentSen,
+    maxLoanSen,
+    maxPropertySen,
+    minDownpaymentSen,
+    targetLoanSen,
+    targetDownpaymentSen,
+    targetInstalmentSen,
+    targetTotalDebtSen,
+    targetDsrPct,
+    requiredIncomeSen,
+    incomeGapSen,
+    totalRepaymentSen,
+    totalInterestSen,
+    activeDsrPct,
+    status,
+    suggestedDsrCap: suggestDsrCapByIncomeSen(totalIncomeSen),
+    maturity: estimateMaturityUtc(cfg.tenureYears, baseDate),
+    tierComparison
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    BNM_MAX_TENURE_YEARS,
+    BNM_MAX_AGE,
+    DSR_TIERS,
+    LTV_PRESETS,
+    toSen,
+    fromSen,
+    isReviewOverdue,
+    computeBnmMaxTenure,
+    estimateMaturityUtc,
+    suggestDsrCapByIncomeSen,
+    estimateNetFromGrossSen,
+    maxLoanFromInstalment,
+    instalmentFromLoan,
+    normalizeConfig,
+    evaluateDsr
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'my-dsr-loan.language';
+const stateStorageKey = 'my-dsr-loan.state.v1';
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let toastTimer = 0;
+let undoHandler = null;
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+  undoBtn.hidden = true;
+  undoHandler = null;
+}
+
+function showToast(message, onUndo = null, durationMs = 2400) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (typeof onUndo === 'function') {
+    undoHandler = onUndo;
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else {
+    undoHandler = null;
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, typeof onUndo === 'function' ? 4000 : durationMs);
+}
+
+undoBtn.onclick = () => {
+  const fn = undoHandler;
+  hideToast();
+  if (typeof fn === 'function') fn();
+};
+
+const SAMPLE_STATE = Object.freeze({
+  mode: 'estimate',
+  netIncomeRm: 6500,
+  jointEnabled: false,
+  coIncomeRm: 4000,
+  age: 32,
+  coAge: 31,
+  carRm: 550,
+  ptptnRm: 150,
+  cardRm: 100,
+  otherRm: 0,
+  interestRate: 4.10,
+  tenureYears: 35,
+  dsrCapPct: 70,
+  ltvPct: 90,
+  targetPriceRm: 550000
+});
+
+const EMPTY_STATE = Object.freeze({
+  mode: 'estimate',
+  netIncomeRm: 0,
+  jointEnabled: false,
+  coIncomeRm: 0,
+  age: 32,
+  coAge: 32,
+  carRm: 0,
+  ptptnRm: 0,
+  cardRm: 0,
+  otherRm: 0,
+  interestRate: 4.10,
+  tenureYears: 35,
+  dsrCapPct: 70,
+  ltvPct: 90,
+  targetPriceRm: 450000
+});
+
+let state = { ...SAMPLE_STATE };
+let activeMobileTab = 'inputs';
+let latestEval = null;
+
+function formatRm(senVal, withDecimals = false) {
+  const rm = (Number(senVal) || 0) / 100;
+  return 'RM ' + rm.toLocaleString('en-MY', {
+    minimumFractionDigits: withDecimals ? 2 : 0,
+    maximumFractionDigits: withDecimals ? 2 : 0
+  });
+}
+
+function getCurrentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function getDict() {
+  return messages[getCurrentLang()] || messages.en;
+}
+
+function tpl(str, vars) {
+  let out = String(str ?? '');
+  for (const [k, v] of Object.entries(vars)) {
+    out = out.replaceAll('{' + k + '}', String(v));
+  }
+  return out;
+}
+
+function parseHashState() {
+  if (!location.hash || location.hash.length < 2) return null;
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.has('inc')) return null;
+  const num = (key, fb) => {
+    const raw = params.get(key);
+    if (raw === null) return fb;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : fb;
+  };
+  return {
+    mode: params.get('m') === 'target' ? 'target' : 'estimate',
+    netIncomeRm: Math.max(0, num('inc', SAMPLE_STATE.netIncomeRm)),
+    jointEnabled: params.get('j') === '1',
+    coIncomeRm: Math.max(0, num('co', SAMPLE_STATE.coIncomeRm)),
+    age: num('age', SAMPLE_STATE.age),
+    coAge: num('cage', SAMPLE_STATE.coAge),
+    carRm: Math.max(0, num('car', 0)),
+    ptptnRm: Math.max(0, num('pt', 0)),
+    cardRm: Math.max(0, num('cc', 0)),
+    otherRm: Math.max(0, num('oth', 0)),
+    interestRate: num('r', SAMPLE_STATE.interestRate),
+    tenureYears: num('yr', SAMPLE_STATE.tenureYears),
+    dsrCapPct: num('cap', SAMPLE_STATE.dsrCapPct),
+    ltvPct: num('ltv', SAMPLE_STATE.ltvPct),
+    targetPriceRm: Math.max(0, num('tp', SAMPLE_STATE.targetPriceRm))
+  };
+}
+
+function buildShareUrl() {
+  if (!/^https?:$/.test(location.protocol)) return '';
+  const p = new URLSearchParams();
+  p.set('m', state.mode);
+  p.set('inc', String(state.netIncomeRm));
+  if (state.jointEnabled) {
+    p.set('j', '1');
+    p.set('co', String(state.coIncomeRm));
+    p.set('cage', String(state.coAge));
+  }
+  p.set('age', String(state.age));
+  p.set('car', String(state.carRm));
+  p.set('pt', String(state.ptptnRm));
+  p.set('cc', String(state.cardRm));
+  p.set('oth', String(state.otherRm));
+  p.set('r', String(state.interestRate));
+  p.set('yr', String(state.tenureYears));
+  p.set('cap', String(state.dsrCapPct));
+  p.set('ltv', String(state.ltvPct));
+  if (state.mode === 'target') p.set('tp', String(state.targetPriceRm));
+  return location.origin + location.pathname + '#' + p.toString();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:my-dsr-loan:v001:' + stateStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+function loadInitialState() {
+  const fromHash = parseHashState();
+  if (fromHash) {
+    state = { ...SAMPLE_STATE, ...fromHash };
+    return;
+  }
+  try {
+    const raw = localStorage.getItem('archive:my-dsr-loan:v001:' + stateStorageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        state = {
+          mode: parsed.mode === 'target' ? 'target' : 'estimate',
+          netIncomeRm: Number.isFinite(Number(parsed.netIncomeRm)) ? Math.max(0, Number(parsed.netIncomeRm)) : SAMPLE_STATE.netIncomeRm,
+          jointEnabled: Boolean(parsed.jointEnabled),
+          coIncomeRm: Number.isFinite(Number(parsed.coIncomeRm)) ? Math.max(0, Number(parsed.coIncomeRm)) : SAMPLE_STATE.coIncomeRm,
+          age: Number.isFinite(Number(parsed.age)) ? Number(parsed.age) : SAMPLE_STATE.age,
+          coAge: Number.isFinite(Number(parsed.coAge)) ? Number(parsed.coAge) : SAMPLE_STATE.coAge,
+          carRm: Number.isFinite(Number(parsed.carRm)) ? Math.max(0, Number(parsed.carRm)) : SAMPLE_STATE.carRm,
+          ptptnRm: Number.isFinite(Number(parsed.ptptnRm)) ? Math.max(0, Number(parsed.ptptnRm)) : SAMPLE_STATE.ptptnRm,
+          cardRm: Number.isFinite(Number(parsed.cardRm)) ? Math.max(0, Number(parsed.cardRm)) : SAMPLE_STATE.cardRm,
+          otherRm: Number.isFinite(Number(parsed.otherRm)) ? Math.max(0, Number(parsed.otherRm)) : SAMPLE_STATE.otherRm,
+          interestRate: Number.isFinite(Number(parsed.interestRate)) ? Number(parsed.interestRate) : SAMPLE_STATE.interestRate,
+          tenureYears: Number.isFinite(Number(parsed.tenureYears)) ? Number(parsed.tenureYears) : SAMPLE_STATE.tenureYears,
+          dsrCapPct: [60, 65, 70].includes(Number(parsed.dsrCapPct)) ? Number(parsed.dsrCapPct) : SAMPLE_STATE.dsrCapPct,
+          ltvPct: [70, 90, 100].includes(Number(parsed.ltvPct)) ? Number(parsed.ltvPct) : SAMPLE_STATE.ltvPct,
+          targetPriceRm: Number.isFinite(Number(parsed.targetPriceRm)) ? Math.max(0, Number(parsed.targetPriceRm)) : SAMPLE_STATE.targetPriceRm
+        };
+      }
+    }
+  } catch {}
+}
+
+function syncInputsFromState() {
+  el('netIncomeInput').value = String(state.netIncomeRm);
+  el('ageInput').value = String(state.age);
+  el('jointToggle').checked = state.jointEnabled;
+  el('jointFields').hidden = !state.jointEnabled;
+  el('coIncomeInput').value = String(state.coIncomeRm);
+  el('coAgeInput').value = String(state.coAge);
+  el('carInput').value = String(state.carRm);
+  el('ptptnInput').value = String(state.ptptnRm);
+  el('cardInput').value = String(state.cardRm);
+  el('otherInput').value = String(state.otherRm);
+  el('rateInput').value = String(state.interestRate);
+  el('tenureInput').value = String(state.tenureYears);
+  el('ltvSelect').value = String(state.ltvPct);
+  el('targetPriceInput').value = String(state.targetPriceRm);
+  el('targetPriceRow').hidden = state.mode !== 'target';
+
+  el('modeEstimateBtn').setAttribute('aria-pressed', String(state.mode === 'estimate'));
+  el('modeTargetBtn').setAttribute('aria-pressed', String(state.mode === 'target'));
+  for (const btn of document.querySelectorAll('.seg-btn[data-dsr]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.dsr) === state.dsrCapPct));
+  }
+  for (const btn of document.querySelectorAll('.preset-btn[data-income]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.income) === state.netIncomeRm));
+  }
+}
+
+function renderGrossHelper() {
+  const t = getDict();
+  const grossSen = toSen(el('grossSalaryInput').value, 0);
+  const epfPct = Number(el('epfRateInput').value);
+  const pcbPct = Number(el('pcbRateInput').value);
+  const res = estimateNetFromGrossSen(grossSen, state.age, Number.isFinite(epfPct) ? epfPct : 11, Number.isFinite(pcbPct) ? pcbPct : 0);
+  el('grossBreakdownText').textContent = tpl(t.grossBreakdown, {
+    epf: formatRm(res.epfSen),
+    ins: formatRm(res.socsoSen + res.eisSen),
+    tax: formatRm(res.taxSen),
+    net: formatRm(res.netSen)
+  });
+  return res;
+}
+
+function updateGauge(res) {
+  const income = res.totalIncomeSen;
+  const maxW = 400;
+  const commitRatio = income > 0 ? Math.min(1, res.totalCommitmentsSen / income) : 0;
+  const loanSen = res.config.mode === 'target' ? res.targetInstalmentSen : res.maxInstalmentSen;
+  const loanRatio = income > 0 ? Math.min(1 - commitRatio, loanSen / income) : 0;
+
+  const commitW = Math.round(commitRatio * maxW);
+  const loanW = Math.round(loanRatio * maxW);
+  const capX = Math.round((res.config.dsrCapPct / 100) * maxW);
+
+  el('gaugeCommitBar').setAttribute('width', String(commitW));
+  el('gaugeLoanBar').setAttribute('x', String(commitW));
+  el('gaugeLoanBar').setAttribute('width', String(loanW));
+  el('gaugeLoanBar').setAttribute('fill', res.status === 'exceeded' ? '#942b2b' : res.status === 'near' ? '#9a5b13' : '#2f5746');
+  el('gaugeCapLine').setAttribute('x1', String(capX));
+  el('gaugeCapLine').setAttribute('x2', String(capX));
+
+  el('gaugePctText').textContent = `${res.activeDsrPct.toFixed(1)}% / ${res.config.dsrCapPct}%`;
+  el('legCommit').textContent = formatRm(res.totalCommitmentsSen);
+  el('legLoan').textContent = formatRm(loanSen);
+  el('legCapLabel').textContent = tpl(getDict().gaugeCap, { cap: res.config.dsrCapPct });
+  el('legCap').textContent = formatRm(res.maxAllowableDebtSen);
+}
+
+function render() {
+  const t = getDict();
+  const res = evaluateDsr({
+    mode: state.mode,
+    netIncomeSen: toSen(state.netIncomeRm, 0),
+    jointEnabled: state.jointEnabled,
+    coIncomeSen: toSen(state.coIncomeRm, 0),
+    age: state.age,
+    coAge: state.coAge,
+    carSen: toSen(state.carRm, 0),
+    ptptnSen: toSen(state.ptptnRm, 0),
+    cardSen: toSen(state.cardRm, 0),
+    otherSen: toSen(state.otherRm, 0),
+    interestRate: state.interestRate,
+    tenureYears: state.tenureYears,
+    dsrCapPct: state.dsrCapPct,
+    ltvPct: state.ltvPct,
+    targetPriceSen: toSen(state.targetPriceRm, 0)
+  });
+  latestEval = res;
+
+  // Enforce clamped tenure max on input
+  el('tenureInput').max = String(res.config.bnmMaxTenureYears);
+  if (state.tenureYears > res.config.bnmMaxTenureYears) {
+    state.tenureYears = res.config.bnmMaxTenureYears;
+    el('tenureInput').value = String(res.config.bnmMaxTenureYears);
+  }
+
+  // Review due banner check (R130)
+  const overdue = isReviewOverdue();
+  el('lawReviewBanner').hidden = !overdue;
+  if (overdue) {
+    el('lawReviewText').textContent = tpl(t.reviewBanner, { reviewDue: LAW_META.reviewDue });
+  }
+
+  // Commitments summary
+  const commitPct = res.totalIncomeSen > 0 ? ((res.totalCommitmentsSen / res.totalIncomeSen) * 100).toFixed(1) : '0.0';
+  el('commitmentsTotalText').textContent = formatRm(res.totalCommitmentsSen) + ` (${commitPct}%)`;
+
+  // Tenure & DSR hints
+  el('tenureCapHint').textContent = tpl(t.tenureCapHint, {
+    max: res.config.bnmMaxTenureYears,
+    date: res.maturity.iso
+  });
+  el('dsrSuggestHint').textContent = tpl(t.dsrSuggestHint, {
+    income: formatRm(res.totalIncomeSen),
+    suggested: res.suggestedDsrCap
+  });
+
+  // Status badge
+  const badge = el('statusBadge');
+  badge.className = 'status-badge is-' + res.status;
+  badge.textContent = res.status === 'healthy' ? t.statusHealthy
+    : res.status === 'near' ? t.statusNear
+    : res.status === 'exceeded' ? t.statusExceeded
+    : t.statusEmpty;
+
+  // Hero output & breakdown
+  const isTarget = res.config.mode === 'target';
+  el('heroLabel').textContent = isTarget ? t.heroLabelTarget : t.heroLabelEstimate;
+
+  if (res.totalIncomeSen <= 0) {
+    el('heroOutput').textContent = isTarget ? formatRm(res.targetInstalmentSen) : 'RM 0';
+    el('heroSub').textContent = t.heroSubEmpty;
+  } else if (isTarget) {
+    el('heroOutput').textContent = formatRm(res.targetInstalmentSen) + t.unitMo;
+    if (res.targetDsrPct <= res.config.dsrCapPct + 0.05) {
+      const bufSen = Math.max(0, res.maxAllowableDebtSen - res.targetTotalDebtSen);
+      el('heroSub').textContent = tpl(t.heroSubTargetPass, {
+        dsr: res.targetDsrPct.toFixed(1),
+        cap: res.config.dsrCapPct,
+        buf: formatRm(bufSen)
+      });
+    } else {
+      el('heroSub').textContent = tpl(t.heroSubTargetFail, {
+        dsr: res.targetDsrPct.toFixed(1),
+        cap: res.config.dsrCapPct,
+        gap: formatRm(res.incomeGapSen)
+      });
+    }
+  } else {
+    el('heroOutput').textContent = formatRm(res.maxLoanSen);
+    el('heroSub').textContent = tpl(t.heroSubEstimate, {
+      ltv: res.config.ltvPct,
+      prop: formatRm(res.maxPropertySen),
+      pmt: formatRm(res.maxInstalmentSen)
+    });
+  }
+
+  // Mobile live chip
+  el('mobileChipLabel').textContent = isTarget ? t.mobileLiveTarget : t.mobileLiveMax;
+  el('mobileChipVal').textContent = isTarget ? `${res.targetDsrPct.toFixed(1)}%` : formatRm(res.maxLoanSen);
+  el('mobileChipDsr').textContent = `${res.activeDsrPct.toFixed(1)}% DSR`;
+
+  // Breakdown 4 cells
+  const activeInstalment = isTarget ? res.targetInstalmentSen : res.maxInstalmentSen;
+  const activeLoan = isTarget ? res.targetLoanSen : res.maxLoanSen;
+  const activeProp = isTarget ? res.config.targetPriceSen : res.maxPropertySen;
+  const activeDown = isTarget ? res.targetDownpaymentSen : res.minDownpaymentSen;
+
+  el('bdInstalment').textContent = formatRm(activeInstalment);
+  el('bdLoan').textContent = formatRm(activeLoan);
+  el('bdProperty').textContent = formatRm(activeProp);
+  el('bdDownpayment').textContent = formatRm(activeDown);
+
+  updateGauge(res);
+
+  // Tier comparison table (60%, 65%, 70%)
+  const tbody = el('tierTableBody');
+  tbody.textContent = '';
+  for (const row of res.tierComparison) {
+    const tr = document.createElement('tr');
+    if (row.capPct === res.config.dsrCapPct) tr.className = 'is-active';
+    const td1 = document.createElement('td');
+    td1.textContent = row.capPct === res.config.dsrCapPct ? `${row.capPct}% (${t.tierActive})` : `${row.capPct}%`;
+    const td2 = document.createElement('td');
+    td2.textContent = formatRm(row.maxInstalmentSen);
+    const td3 = document.createElement('td');
+    td3.textContent = formatRm(row.maxLoanSen);
+    const td4 = document.createElement('td');
+    td4.textContent = formatRm(row.maxPropertySen);
+    tr.append(td1, td2, td3, td4);
+    tbody.append(tr);
+  }
+
+  // Print sheet
+  el('prIncome').textContent = formatRm(res.totalIncomeSen);
+  el('prCommit').textContent = formatRm(res.totalCommitmentsSen);
+  el('prTerms').textContent = tpl(t.printTermsTpl, {
+    yrs: res.config.tenureYears,
+    rate: res.config.interestRate.toFixed(2),
+    ltv: res.config.ltvPct
+  });
+  el('prMaturity').textContent = res.maturity.iso;
+  el('prDsr').textContent = `${res.activeDsrPct.toFixed(1)}% / ${res.config.dsrCapPct}%`;
+  el('prPmt').textContent = formatRm(activeInstalment);
+  el('prLoan').textContent = formatRm(activeLoan);
+  el('prProp').textContent = formatRm(activeProp);
+  el('prDown').textContent = formatRm(activeDown);
+
+  for (const btn of document.querySelectorAll('.preset-btn[data-income]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.income) === state.netIncomeRm));
+  }
+  renderGrossHelper();
+}
+
+function buildSummaryText() {
+  const t = getDict();
+  const res = latestEval || evaluateDsr();
+  if (res.config.mode === 'target') {
+    return tpl(t.shareLineTarget, {
+      prop: formatRm(res.config.targetPriceSen),
+      pmt: formatRm(res.targetInstalmentSen),
+      dsr: res.targetDsrPct.toFixed(1),
+      cap: res.config.dsrCapPct
+    });
+  }
+  return tpl(t.shareLineEstimate, {
+    dsr: res.config.dsrCapPct,
+    loan: formatRm(res.maxLoanSen),
+    prop: formatRm(res.maxPropertySen),
+    ltv: res.config.ltvPct,
+    yrs: res.config.tenureYears,
+    rate: res.config.interestRate.toFixed(2)
+  });
+}
+
+async function copyTextSafe(text, okMsg, failMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? okMsg : failMsg);
+    return ok;
+  } catch {
+    showToast(failMsg);
+    return false;
+  }
+}
+
+function setMobileTab(tab) {
+  activeMobileTab = tab === 'results' ? 'results' : 'inputs';
+  el('tabInputs').setAttribute('aria-selected', String(activeMobileTab === 'inputs'));
+  el('tabResults').setAttribute('aria-selected', String(activeMobileTab === 'results'));
+  el('panelInputs').classList.toggle('is-active', activeMobileTab === 'inputs');
+  el('panelResults').classList.toggle('is-active', activeMobileTab === 'results');
+}
+
+// Language setup
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:my-dsr-loan:v001:' + langStorageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function translate() {
+  const code = getCurrentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key]) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'my-dsr-loan', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:my-dsr-loan:v001:' + langStorageKey, choice);
+    else localStorage.removeItem('archive:my-dsr-loan:v001:' + langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+// Event bindings
+el('help').onclick = () => dialog.showModal();
+el('tabInputs').onclick = () => setMobileTab('inputs');
+el('tabResults').onclick = () => setMobileTab('results');
+el('mobileSummaryChip').onclick = () => setMobileTab('results');
+
+el('modeEstimateBtn').onclick = () => {
+  state.mode = 'estimate';
+  syncInputsFromState();
+  saveState();
+  render();
+};
+el('modeTargetBtn').onclick = () => {
+  state.mode = 'target';
+  syncInputsFromState();
+  saveState();
+  render();
+};
+
+const bindNumeric = (id, key, minVal = 0) => {
+  el(id).oninput = () => {
+    const v = Number(el(id).value);
+    state[key] = Number.isFinite(v) ? Math.max(minVal, v) : minVal;
+    saveState();
+    render();
+  };
+};
+bindNumeric('netIncomeInput', 'netIncomeRm', 0);
+bindNumeric('ageInput', 'age', 18);
+bindNumeric('coIncomeInput', 'coIncomeRm', 0);
+bindNumeric('coAgeInput', 'coAge', 18);
+bindNumeric('carInput', 'carRm', 0);
+bindNumeric('ptptnInput', 'ptptnRm', 0);
+bindNumeric('cardInput', 'cardRm', 0);
+bindNumeric('otherInput', 'otherRm', 0);
+bindNumeric('rateInput', 'interestRate', 0);
+bindNumeric('tenureInput', 'tenureYears', 1);
+bindNumeric('targetPriceInput', 'targetPriceRm', 0);
+
+el('jointToggle').onchange = () => {
+  state.jointEnabled = el('jointToggle').checked;
+  el('jointFields').hidden = !state.jointEnabled;
+  saveState();
+  render();
+};
+
+el('ltvSelect').onchange = () => {
+  state.ltvPct = Number(el('ltvSelect').value) || 90;
+  saveState();
+  render();
+};
+
+for (const btn of document.querySelectorAll('.preset-btn[data-income]')) {
+  btn.onclick = () => {
+    state.netIncomeRm = Number(btn.dataset.income) || 0;
+    el('netIncomeInput').value = String(state.netIncomeRm);
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('.seg-btn[data-dsr]')) {
+  btn.onclick = () => {
+    state.dsrCapPct = Number(btn.dataset.dsr) || 70;
+    syncInputsFromState();
+    saveState();
+    render();
+  };
+}
+
+for (const id of ['grossSalaryInput', 'epfRateInput', 'pcbRateInput']) {
+  el(id).oninput = () => renderGrossHelper();
+}
+
+el('applyNetBtn').onclick = () => {
+  const prev = { ...state };
+  const res = renderGrossHelper();
+  state.netIncomeRm = Math.round(res.netSen / 100);
+  el('netIncomeInput').value = String(state.netIncomeRm);
+  saveState();
+  render();
+  showToast(getDict().netApplied, () => {
+    state = prev;
+    syncInputsFromState();
+    saveState();
+    render();
+    showToast(getDict().restored);
+  });
+};
+
+el('loadSampleBtn').onclick = () => {
+  const prev = { ...state };
+  state = { ...SAMPLE_STATE };
+  syncInputsFromState();
+  saveState();
+  render();
+  showToast(getDict().sampleLoaded, () => {
+    state = prev;
+    syncInputsFromState();
+    saveState();
+    render();
+    showToast(getDict().restored);
+  });
+};
+
+el('resetBtn').onclick = () => {
+  const prev = { ...state };
+  state = { ...EMPTY_STATE };
+  syncInputsFromState();
+  saveState();
+  render();
+  showToast(getDict().resetDone, () => {
+    state = prev;
+    syncInputsFromState();
+    saveState();
+    render();
+    showToast(getDict().restored);
+  });
+};
+
+el('share').onclick = async () => {
+  const t = getDict();
+  const url = buildShareUrl();
+  const summary = buildSummaryText();
+  const payloadText = url ? `${summary}\n${url}` : summary;
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(url ? { title: t.appTitle, text: summary, url } : { title: t.appTitle, text: summary });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  await copyTextSafe(payloadText, t.shareCopied, t.shareFailed);
+};
+
+el('copySummary').onclick = async () => {
+  const t = getDict();
+  await copyTextSafe(buildSummaryText(), t.copied, t.copyFallback);
+};
+
+el('printBtn').onclick = () => {
+  if (typeof window.print === 'function') window.print();
+};
+
+loadInitialState();
+syncInputsFromState();
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'my-dsr-loan-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
