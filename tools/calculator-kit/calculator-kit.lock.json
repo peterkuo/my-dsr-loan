@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "engineVersion": "1.1.0",
+  "uiVersion": "1.2.0",
+  "compilerVersion": "1.1.0",
+  "r254Revision": 1,
+  "rulePackVersion": "2026.2.0.0",
+  "modules": {
+    "finance.amortization": "1.0.0"
+  },
+  "hashes": {
+    "runtime": "a608349ecc12feb976b2087c99de436c5d84bfb2b9290e6e0f5c8136a7816cf3",
+    "browserBundle": "e2a044aeb65d72803a8c47bacf400605d6f0ccdbe7769d3c00469c6d454016b7",
+    "stylesheet": "c67541bfdd56518f7f758acbf0401d73c336c5725e3a24564327e86c16a9775c",
+    "descriptor": "41c4a52e5530122352ad0053fb4ad7608769c711ebcb4ed492fad52ed43acda6",
+    "oracles": "6c0f95e39260ec6b4629bad3d2a2919fff094cfabc8463b212ff9acba8ef3280",
+    "probes": "622e0573ba6b0bc9a0837f135176d8dfff0943ecebeb6a8708f589265ae87756"
+  }
+}

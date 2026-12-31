@@ -1,8 +1,9 @@
 'use strict';
 
 const el = id => document.getElementById(id);
-const langStorageKey = 'my-dsr-loan.language';
-const stateStorageKey = 'my-dsr-loan.state.v1';
+const langStorageKey = STORAGE_KEYS.lang;
+const legacyStateKey = STORAGE_KEYS.legacyV1;
+const stateV2Key = STORAGE_KEYS.stateV2;
 
 const language = el('language');
 const dialog = document.querySelector('dialog');
@@ -89,6 +90,21 @@ const EMPTY_STATE = Object.freeze({
 let state = { ...SAMPLE_STATE };
 let activeMobileTab = 'inputs';
 let latestEval = null;
+let v2StorageBlocked = false;
+
+const FIELD_TO_INPUT_ID = Object.freeze({
+  netIncome: 'netIncomeInput',
+  coIncome: 'coIncomeInput',
+  age: 'ageInput',
+  coAge: 'coAgeInput',
+  carLoan: 'carInput',
+  ptptnLoan: 'ptptnInput',
+  cardMin: 'cardInput',
+  otherLoan: 'otherInput',
+  interestRate: 'rateInput',
+  tenureYears: 'tenureInput',
+  targetPrice: 'targetPriceInput'
+});
 
 function formatRm(senVal, withDecimals = false) {
   const rm = (Number(senVal) || 0) / 100;
@@ -114,95 +130,156 @@ function tpl(str, vars) {
   return out;
 }
 
-function parseHashState() {
-  if (!location.hash || location.hash.length < 2) return null;
-  const params = new URLSearchParams(location.hash.slice(1));
-  if (!params.has('inc')) return null;
-  const num = (key, fb) => {
-    const raw = params.get(key);
-    if (raw === null) return fb;
-    const n = Number(raw);
-    return Number.isFinite(n) ? n : fb;
-  };
-  return {
-    mode: params.get('m') === 'target' ? 'target' : 'estimate',
-    netIncomeRm: Math.max(0, num('inc', SAMPLE_STATE.netIncomeRm)),
-    jointEnabled: params.get('j') === '1',
-    coIncomeRm: Math.max(0, num('co', SAMPLE_STATE.coIncomeRm)),
-    age: num('age', SAMPLE_STATE.age),
-    coAge: num('cage', SAMPLE_STATE.coAge),
-    carRm: Math.max(0, num('car', 0)),
-    ptptnRm: Math.max(0, num('pt', 0)),
-    cardRm: Math.max(0, num('cc', 0)),
-    otherRm: Math.max(0, num('oth', 0)),
-    interestRate: num('r', SAMPLE_STATE.interestRate),
-    tenureYears: num('yr', SAMPLE_STATE.tenureYears),
-    dsrCapPct: num('cap', SAMPLE_STATE.dsrCapPct),
-    ltvPct: num('ltv', SAMPLE_STATE.ltvPct),
-    targetPriceRm: Math.max(0, num('tp', SAMPLE_STATE.targetPriceRm))
-  };
+function getErrorText(errorField) {
+  const t = getDict();
+  switch (errorField) {
+    case 'age': return t.errAge;
+    case 'coAge': return t.errCoAge;
+    case 'netIncome':
+    case 'coIncome': return t.errIncome;
+    case 'carLoan':
+    case 'ptptnLoan':
+    case 'cardMin':
+    case 'otherLoan': return t.errAmount;
+    case 'interestRate': return t.errRate;
+    case 'tenureYears': return t.errTenure;
+    case 'dsrCapPct': return t.errDsrCap;
+    case 'ltvPct': return t.errLtv;
+    case 'targetPrice': return t.errTargetPrice;
+    default: return t.errRetractedBody;
+  }
+}
+
+function clearAllFieldWarnings() {
+  for (const inputId of Object.values(FIELD_TO_INPUT_ID)) {
+    const inp = el(inputId);
+    if (!inp) continue;
+    inp.removeAttribute('aria-invalid');
+    inp.parentElement?.classList.remove('is-invalid');
+  }
+  for (const node of document.querySelectorAll('[data-field-warning]')) {
+    node.remove();
+  }
+}
+
+function showFieldWarning(errorField, message) {
+  const inputId = FIELD_TO_INPUT_ID[errorField];
+  const inp = inputId ? el(inputId) : null;
+  if (!inp) return;
+  inp.setAttribute('aria-invalid', 'true');
+  inp.parentElement?.classList.add('is-invalid');
+  const warn = document.createElement('small');
+  warn.className = 'field-warning';
+  warn.setAttribute('role', 'alert');
+  warn.dataset.fieldWarning = inputId;
+  warn.textContent = message;
+  inp.parentElement.after(warn);
+}
+
+function setResultsSuspended(suspended, errorField = null) {
+  const t = getDict();
+  el('retractedCard').hidden = !suspended;
+  el('heroCard').hidden = suspended;
+  el('tierCard').hidden = suspended;
+  el('printSheet').classList.toggle('is-suspended', suspended);
+  el('mobileSummaryChip').classList.toggle('is-invalid', suspended);
+
+  for (const btnId of ['copySummary', 'printBtn', 'share', 'tabResults']) {
+    const btn = el(btnId);
+    if (btn) btn.disabled = suspended;
+  }
+
+  if (suspended) {
+    const msg = getErrorText(errorField);
+    el('retractedBody').textContent = msg;
+    el('mobileChipLabel').textContent = t.errRetractedTitle;
+    el('mobileChipVal').textContent = '—';
+    el('mobileChipDsr').textContent = t.mobileInvalidChip;
+    clearAllFieldWarnings();
+    showFieldWarning(errorField, msg);
+  } else {
+    clearAllFieldWarnings();
+  }
 }
 
 function buildShareUrl() {
   if (!/^https?:$/.test(location.protocol)) return '';
-  const p = new URLSearchParams();
-  p.set('m', state.mode);
-  p.set('inc', String(state.netIncomeRm));
-  if (state.jointEnabled) {
-    p.set('j', '1');
-    p.set('co', String(state.coIncomeRm));
-    p.set('cage', String(state.coAge));
-  }
-  p.set('age', String(state.age));
-  p.set('car', String(state.carRm));
-  p.set('pt', String(state.ptptnRm));
-  p.set('cc', String(state.cardRm));
-  p.set('oth', String(state.otherRm));
-  p.set('r', String(state.interestRate));
-  p.set('yr', String(state.tenureYears));
-  p.set('cap', String(state.dsrCapPct));
-  p.set('ltv', String(state.ltvPct));
-  if (state.mode === 'target') p.set('tp', String(state.targetPriceRm));
-  return location.origin + location.pathname + '#' + p.toString();
+  const frag = latestEval?.ok && latestEval.snapshot?.shareFragment
+    ? latestEval.snapshot.shareFragment
+    : '';
+  if (!frag) return '';
+  return location.origin + location.pathname + frag;
 }
 
 function saveState() {
+  if (v2StorageBlocked) return;
+  const v2Candidate = { schemaVersion: 2, revision: 1, data: { ...state } };
+  if (!isValidStateV2(v2Candidate)) return;
   try {
-    localStorage.setItem(stateStorageKey, JSON.stringify(state));
+    localStorage.setItem(stateV2Key, JSON.stringify(v2Candidate));
+    // Keep legacy v1 key losslessly mirrored so any rollback to v001 preserves user data.
+    localStorage.setItem(legacyStateKey, JSON.stringify(state));
   } catch {}
 }
 
-function loadInitialState() {
-  const fromHash = parseHashState();
-  if (fromHash) {
-    state = { ...SAMPLE_STATE, ...fromHash };
-    return;
-  }
+function migrateAndLoadStoredState() {
   try {
-    const raw = localStorage.getItem(stateStorageKey);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        state = {
-          mode: parsed.mode === 'target' ? 'target' : 'estimate',
-          netIncomeRm: Number.isFinite(Number(parsed.netIncomeRm)) ? Math.max(0, Number(parsed.netIncomeRm)) : SAMPLE_STATE.netIncomeRm,
-          jointEnabled: Boolean(parsed.jointEnabled),
-          coIncomeRm: Number.isFinite(Number(parsed.coIncomeRm)) ? Math.max(0, Number(parsed.coIncomeRm)) : SAMPLE_STATE.coIncomeRm,
-          age: Number.isFinite(Number(parsed.age)) ? Number(parsed.age) : SAMPLE_STATE.age,
-          coAge: Number.isFinite(Number(parsed.coAge)) ? Number(parsed.coAge) : SAMPLE_STATE.coAge,
-          carRm: Number.isFinite(Number(parsed.carRm)) ? Math.max(0, Number(parsed.carRm)) : SAMPLE_STATE.carRm,
-          ptptnRm: Number.isFinite(Number(parsed.ptptnRm)) ? Math.max(0, Number(parsed.ptptnRm)) : SAMPLE_STATE.ptptnRm,
-          cardRm: Number.isFinite(Number(parsed.cardRm)) ? Math.max(0, Number(parsed.cardRm)) : SAMPLE_STATE.cardRm,
-          otherRm: Number.isFinite(Number(parsed.otherRm)) ? Math.max(0, Number(parsed.otherRm)) : SAMPLE_STATE.otherRm,
-          interestRate: Number.isFinite(Number(parsed.interestRate)) ? Number(parsed.interestRate) : SAMPLE_STATE.interestRate,
-          tenureYears: Number.isFinite(Number(parsed.tenureYears)) ? Number(parsed.tenureYears) : SAMPLE_STATE.tenureYears,
-          dsrCapPct: [60, 65, 70].includes(Number(parsed.dsrCapPct)) ? Number(parsed.dsrCapPct) : SAMPLE_STATE.dsrCapPct,
-          ltvPct: [70, 90, 100].includes(Number(parsed.ltvPct)) ? Number(parsed.ltvPct) : SAMPLE_STATE.ltvPct,
-          targetPriceRm: Number.isFinite(Number(parsed.targetPriceRm)) ? Math.max(0, Number(parsed.targetPriceRm)) : SAMPLE_STATE.targetPriceRm
-        };
+    const existingV2Raw = localStorage.getItem(stateV2Key);
+    if (existingV2Raw !== null) {
+      let parsedV2;
+      try {
+        parsedV2 = JSON.parse(existingV2Raw);
+      } catch {
+        // Corrupt v2 preserved untouched — never overwrite from v1!
+        v2StorageBlocked = true;
+        return null;
+      }
+      if (typeof parsedV2?.schemaVersion === 'number' && parsedV2.schemaVersion > 2) {
+        // Future schema preserved untouched.
+        v2StorageBlocked = true;
+        return null;
+      }
+      if (isValidStateV2(parsedV2)) {
+        return { ...SAMPLE_STATE, ...parsedV2.data };
+      }
+      v2StorageBlocked = true;
+      return null;
+    }
+
+    const legacyRaw = localStorage.getItem(legacyStateKey);
+    if (legacyRaw !== null) {
+      let parsedV1;
+      try {
+        parsedV1 = JSON.parse(legacyRaw);
+      } catch {
+        return null;
+      }
+      const candidateV2 = stateV1ToV2(parsedV1);
+      if (!isValidStateV2(candidateV2)) {
+        // Never overwrite invalid legacy data; keep sample loaded safely.
+        return null;
+      }
+      const serialized = JSON.stringify(candidateV2);
+      localStorage.setItem(stateV2Key, serialized);
+      if (localStorage.getItem(stateV2Key) === serialized) {
+        return { ...SAMPLE_STATE, ...candidateV2.data };
       }
     }
   } catch {}
+  return null;
+}
+
+function loadInitialState() {
+  if (location.hash && location.hash.length > 1) {
+    const hashRes = parseScenarioHashStrict(location.hash);
+    if (hashRes.status === 'valid' && hashRes.statePatch) {
+      const stored = migrateAndLoadStoredState();
+      state = { ...(stored || SAMPLE_STATE), ...hashRes.statePatch };
+      return;
+    }
+  }
+  const stored = migrateAndLoadStoredState();
+  if (stored) state = stored;
 }
 
 function syncInputsFromState() {
@@ -232,12 +309,41 @@ function syncInputsFromState() {
   }
 }
 
+function readRawInputs() {
+  return {
+    mode: state.mode,
+    netIncome: el('netIncomeInput').value,
+    jointEnabled: el('jointToggle').checked,
+    coIncome: el('coIncomeInput').value,
+    age: el('ageInput').value,
+    coAge: el('coAgeInput').value,
+    carLoan: el('carInput').value,
+    ptptnLoan: el('ptptnInput').value,
+    cardMin: el('cardInput').value,
+    otherLoan: el('otherInput').value,
+    interestRate: el('rateInput').value,
+    tenureYears: el('tenureInput').value,
+    dsrCapPct: String(state.dsrCapPct),
+    ltvPct: el('ltvSelect').value,
+    targetPrice: el('targetPriceInput').value
+  };
+}
+
 function renderGrossHelper() {
   const t = getDict();
-  const grossSen = toSen(el('grossSalaryInput').value, 0);
-  const epfPct = Number(el('epfRateInput').value);
-  const pcbPct = Number(el('pcbRateInput').value);
-  const res = estimateNetFromGrossSen(grossSen, state.age, Number.isFinite(epfPct) ? epfPct : 11, Number.isFinite(pcbPct) ? pcbPct : 0);
+  const res = evaluateGrossStrict({
+    grossSalary: el('grossSalaryInput').value,
+    epfRatePct: el('epfRateInput').value,
+    pcbRatePct: el('pcbRateInput').value,
+    age: el('ageInput').value
+  });
+  const btn = el('applyNetBtn');
+  if (!res.ok) {
+    el('grossBreakdownText').textContent = t.errGrossHelper;
+    btn.disabled = true;
+    return null;
+  }
+  btn.disabled = false;
   el('grossBreakdownText').textContent = tpl(t.grossBreakdown, {
     epf: formatRm(res.epfSen),
     ins: formatRm(res.socsoSen + res.eisSen),
@@ -272,46 +378,61 @@ function updateGauge(res) {
   el('legCap').textContent = formatRm(res.maxAllowableDebtSen);
 }
 
-function render() {
+function render(options = {}) {
   const t = getDict();
-  const res = evaluateDsr({
-    mode: state.mode,
-    netIncomeSen: toSen(state.netIncomeRm, 0),
-    jointEnabled: state.jointEnabled,
-    coIncomeSen: toSen(state.coIncomeRm, 0),
-    age: state.age,
-    coAge: state.coAge,
-    carSen: toSen(state.carRm, 0),
-    ptptnSen: toSen(state.ptptnRm, 0),
-    cardSen: toSen(state.cardRm, 0),
-    otherSen: toSen(state.otherRm, 0),
-    interestRate: state.interestRate,
-    tenureYears: state.tenureYears,
-    dsrCapPct: state.dsrCapPct,
-    ltvPct: state.ltvPct,
-    targetPriceSen: toSen(state.targetPriceRm, 0)
-  });
-  latestEval = res;
-
-  // Enforce clamped tenure max on input
-  el('tenureInput').max = String(res.config.bnmMaxTenureYears);
-  if (state.tenureYears > res.config.bnmMaxTenureYears) {
-    state.tenureYears = res.config.bnmMaxTenureYears;
-    el('tenureInput').value = String(res.config.bnmMaxTenureYears);
-  }
-
-  // Review due banner check (R130)
-  const overdue = isReviewOverdue();
+  const overdue = checkReviewDueLocal().due;
   el('lawReviewBanner').hidden = !overdue;
   if (overdue) {
     el('lawReviewText').textContent = tpl(t.reviewBanner, { reviewDue: LAW_META.reviewDue });
   }
 
-  // Commitments summary
+  const raw = readRawInputs();
+  const res = evaluateDsrStrict(raw);
+  if (!res.ok) {
+    latestEval = null;
+    setResultsSuspended(true, res.errorField);
+    el('commitmentsTotalText').textContent = '—';
+    el('tenureCapHint').textContent = '';
+    el('dsrSuggestHint').textContent = '';
+    renderGrossHelper();
+    return false;
+  }
+
+  latestEval = res;
+  setResultsSuspended(false);
+
+  // Keep tenure input synced with BNM age-70 cap when age changes.
+  el('tenureInput').max = String(res.config.bnmMaxTenureYears);
+  if (options.clampTenureToAge && Number(raw.tenureYears) > res.config.bnmMaxTenureYears) {
+    state.tenureYears = res.config.bnmMaxTenureYears;
+    el('tenureInput').value = String(res.config.bnmMaxTenureYears);
+  }
+
+  // Persist validated state only when invoked after user edits.
+  if (options.persist) {
+    state = {
+      mode: res.config.mode,
+      netIncomeRm: fromSen(res.config.netIncomeSen),
+      jointEnabled: res.config.jointEnabled,
+      coIncomeRm: options.keepCoIncome ? state.coIncomeRm : fromSen(res.config.coIncomeSen),
+      age: res.config.age,
+      coAge: options.keepCoAge ? state.coAge : res.config.coAge,
+      carRm: fromSen(res.config.carSen),
+      ptptnRm: fromSen(res.config.ptptnSen),
+      cardRm: fromSen(res.config.cardSen),
+      otherRm: fromSen(res.config.otherSen),
+      interestRate: res.config.interestRate,
+      tenureYears: res.config.tenureYears,
+      dsrCapPct: res.config.dsrCapPct,
+      ltvPct: res.config.ltvPct,
+      targetPriceRm: fromSen(res.config.targetPriceSen)
+    };
+    saveState();
+  }
+
   const commitPct = res.totalIncomeSen > 0 ? ((res.totalCommitmentsSen / res.totalIncomeSen) * 100).toFixed(1) : '0.0';
   el('commitmentsTotalText').textContent = formatRm(res.totalCommitmentsSen) + ` (${commitPct}%)`;
 
-  // Tenure & DSR hints
   el('tenureCapHint').textContent = tpl(t.tenureCapHint, {
     max: res.config.bnmMaxTenureYears,
     date: res.maturity.iso
@@ -321,7 +442,6 @@ function render() {
     suggested: res.suggestedDsrCap
   });
 
-  // Status badge
   const badge = el('statusBadge');
   badge.className = 'status-badge is-' + res.status;
   badge.textContent = res.status === 'healthy' ? t.statusHealthy
@@ -329,7 +449,6 @@ function render() {
     : res.status === 'exceeded' ? t.statusExceeded
     : t.statusEmpty;
 
-  // Hero output & breakdown
   const isTarget = res.config.mode === 'target';
   el('heroLabel').textContent = isTarget ? t.heroLabelTarget : t.heroLabelEstimate;
 
@@ -361,12 +480,10 @@ function render() {
     });
   }
 
-  // Mobile live chip
   el('mobileChipLabel').textContent = isTarget ? t.mobileLiveTarget : t.mobileLiveMax;
   el('mobileChipVal').textContent = isTarget ? `${res.targetDsrPct.toFixed(1)}%` : formatRm(res.maxLoanSen);
   el('mobileChipDsr').textContent = `${res.activeDsrPct.toFixed(1)}% DSR`;
 
-  // Breakdown 4 cells
   const activeInstalment = isTarget ? res.targetInstalmentSen : res.maxInstalmentSen;
   const activeLoan = isTarget ? res.targetLoanSen : res.maxLoanSen;
   const activeProp = isTarget ? res.config.targetPriceSen : res.maxPropertySen;
@@ -379,7 +496,6 @@ function render() {
 
   updateGauge(res);
 
-  // Tier comparison table (60%, 65%, 70%)
   const tbody = el('tierTableBody');
   tbody.textContent = '';
   for (const row of res.tierComparison) {
@@ -397,7 +513,6 @@ function render() {
     tbody.append(tr);
   }
 
-  // Print sheet
   el('prIncome').textContent = formatRm(res.totalIncomeSen);
   el('prCommit').textContent = formatRm(res.totalCommitmentsSen);
   el('prTerms').textContent = tpl(t.printTermsTpl, {
@@ -413,14 +528,16 @@ function render() {
   el('prDown').textContent = formatRm(activeDown);
 
   for (const btn of document.querySelectorAll('.preset-btn[data-income]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.income) === state.netIncomeRm));
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.income) === res.config.netIncomeSen / 100));
   }
   renderGrossHelper();
+  return true;
 }
 
 function buildSummaryText() {
+  if (!latestEval?.ok) return '';
   const t = getDict();
-  const res = latestEval || evaluateDsr();
+  const res = latestEval;
   if (res.config.mode === 'target') {
     return tpl(t.shareLineTarget, {
       prop: formatRm(res.config.targetPriceSen),
@@ -440,6 +557,7 @@ function buildSummaryText() {
 }
 
 async function copyTextSafe(text, okMsg, failMsg) {
+  if (!text) return false;
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     try {
       await navigator.clipboard.writeText(text);
@@ -466,6 +584,7 @@ async function copyTextSafe(text, okMsg, failMsg) {
 }
 
 function setMobileTab(tab) {
+  if (tab === 'results' && !latestEval?.ok) return;
   activeMobileTab = tab === 'results' ? 'results' : 'inputs';
   el('tabInputs').setAttribute('aria-selected', String(activeMobileTab === 'inputs'));
   el('tabResults').setAttribute('aria-selected', String(activeMobileTab === 'results'));
@@ -501,7 +620,7 @@ function translate() {
     const params = new URLSearchParams({ app: 'my-dsr-loan', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
-  render();
+  render({ clampTenureToAge: true });
 }
 
 language.onchange = () => {
@@ -528,64 +647,52 @@ el('mobileSummaryChip').onclick = () => setMobileTab('results');
 el('modeEstimateBtn').onclick = () => {
   state.mode = 'estimate';
   syncInputsFromState();
-  saveState();
-  render();
+  render({ persist: true, clampTenureToAge: true });
 };
 el('modeTargetBtn').onclick = () => {
   state.mode = 'target';
   syncInputsFromState();
-  saveState();
-  render();
+  render({ persist: true, clampTenureToAge: true });
 };
 
-const bindNumeric = (id, key, minVal = 0) => {
-  el(id).oninput = () => {
-    const v = Number(el(id).value);
-    state[key] = Number.isFinite(v) ? Math.max(minVal, v) : minVal;
-    saveState();
-    render();
-  };
-};
-bindNumeric('netIncomeInput', 'netIncomeRm', 0);
-bindNumeric('ageInput', 'age', 18);
-bindNumeric('coIncomeInput', 'coIncomeRm', 0);
-bindNumeric('coAgeInput', 'coAge', 18);
-bindNumeric('carInput', 'carRm', 0);
-bindNumeric('ptptnInput', 'ptptnRm', 0);
-bindNumeric('cardInput', 'cardRm', 0);
-bindNumeric('otherInput', 'otherRm', 0);
-bindNumeric('rateInput', 'interestRate', 0);
-bindNumeric('tenureInput', 'tenureYears', 1);
-bindNumeric('targetPriceInput', 'targetPriceRm', 0);
+for (const id of [
+  'netIncomeInput', 'ageInput', 'coIncomeInput', 'coAgeInput',
+  'carInput', 'ptptnInput', 'cardInput', 'otherInput',
+  'rateInput', 'tenureInput', 'targetPriceInput'
+]) {
+  const isAgeField = id === 'ageInput' || id === 'coAgeInput';
+  el(id).oninput = () => render({
+    persist: true,
+    clampTenureToAge: isAgeField,
+    keepCoIncome: !el('jointToggle').checked,
+    keepCoAge: !el('jointToggle').checked
+  });
+}
 
 el('jointToggle').onchange = () => {
   state.jointEnabled = el('jointToggle').checked;
   el('jointFields').hidden = !state.jointEnabled;
-  saveState();
-  render();
+  render({ persist: true, clampTenureToAge: true });
 };
 
 el('ltvSelect').onchange = () => {
-  state.ltvPct = Number(el('ltvSelect').value) || 90;
-  saveState();
-  render();
+  render({ persist: true, clampTenureToAge: true });
 };
 
 for (const btn of document.querySelectorAll('.preset-btn[data-income]')) {
   btn.onclick = () => {
-    state.netIncomeRm = Number(btn.dataset.income) || 0;
-    el('netIncomeInput').value = String(state.netIncomeRm);
-    saveState();
-    render();
+    el('netIncomeInput').value = String(Number(btn.dataset.income) || 0);
+    render({ persist: true, clampTenureToAge: true });
   };
 }
 
 for (const btn of document.querySelectorAll('.seg-btn[data-dsr]')) {
   btn.onclick = () => {
     state.dsrCapPct = Number(btn.dataset.dsr) || 70;
-    syncInputsFromState();
-    saveState();
-    render();
+    for (const seg of document.querySelectorAll('.seg-btn[data-dsr]')) {
+      seg.setAttribute('aria-pressed', String(Number(seg.dataset.dsr) === state.dsrCapPct));
+    }
+    render({ persist: true, clampTenureToAge: true });
   };
 }
 
@@ -594,17 +701,16 @@ for (const id of ['grossSalaryInput', 'epfRateInput', 'pcbRateInput']) {
 }
 
 el('applyNetBtn').onclick = () => {
-  const prev = { ...state };
   const res = renderGrossHelper();
-  state.netIncomeRm = Math.round(res.netSen / 100);
-  el('netIncomeInput').value = String(state.netIncomeRm);
-  saveState();
-  render();
+  if (!res?.ok) return;
+  const prev = { ...state };
+  el('netIncomeInput').value = String(Math.round(res.netSen / 100));
+  render({ persist: true, clampTenureToAge: true });
   showToast(getDict().netApplied, () => {
     state = prev;
     syncInputsFromState();
     saveState();
-    render();
+    render({ clampTenureToAge: true });
     showToast(getDict().restored);
   });
 };
@@ -614,12 +720,12 @@ el('loadSampleBtn').onclick = () => {
   state = { ...SAMPLE_STATE };
   syncInputsFromState();
   saveState();
-  render();
+  render({ clampTenureToAge: true });
   showToast(getDict().sampleLoaded, () => {
     state = prev;
     syncInputsFromState();
     saveState();
-    render();
+    render({ clampTenureToAge: true });
     showToast(getDict().restored);
   });
 };
@@ -629,17 +735,18 @@ el('resetBtn').onclick = () => {
   state = { ...EMPTY_STATE };
   syncInputsFromState();
   saveState();
-  render();
+  render({ clampTenureToAge: true });
   showToast(getDict().resetDone, () => {
     state = prev;
     syncInputsFromState();
     saveState();
-    render();
+    render({ clampTenureToAge: true });
     showToast(getDict().restored);
   });
 };
 
 el('share').onclick = async () => {
+  if (!latestEval?.ok) return;
   const t = getDict();
   const url = buildShareUrl();
   const summary = buildSummaryText();
@@ -656,11 +763,13 @@ el('share').onclick = async () => {
 };
 
 el('copySummary').onclick = async () => {
+  if (!latestEval?.ok) return;
   const t = getDict();
   await copyTextSafe(buildSummaryText(), t.copied, t.copyFallback);
 };
 
 el('printBtn').onclick = () => {
+  if (!latestEval?.ok) return;
   if (typeof window.print === 'function') window.print();
 };
 

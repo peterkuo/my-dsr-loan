@@ -126,7 +126,20 @@ const messages = {
     "shareLineEstimate": "MY Mortgage DSR ({dsr}% cap): Max Loan {loan} · Max Property {prop} ({ltv}% LTV, {yrs} yrs @ {rate}%)",
     "shareLineTarget": "MY Mortgage Check ({prop}): Instalment {pmt}/mo · DSR {dsr}% (Cap {cap}%)",
     "unitMo": "/mo",
-    "printTermsTpl": "{yrs} yrs @ {rate}% p.a. ({ltv}% LTV)"
+    "printTermsTpl": "{yrs} yrs @ {rate}% p.a. ({ltv}% LTV)",
+    "errAge": "Enter integer age 18–69 (BNM max maturity age is 70).",
+    "errCoAge": "Enter co-borrower integer age 18–69 (BNM max maturity age is 70).",
+    "errIncome": "Enter valid net income (RM 0 – 100,000,000, up to 2 decimals).",
+    "errAmount": "Enter valid amount (RM 0 – 100,000,000, up to 2 decimals).",
+    "errRate": "Enter interest rate 0% – 15% (up to 2 decimals).",
+    "errTenure": "Enter whole-year tenure 1–35.",
+    "errDsrCap": "Bank DSR cap must be 20%–85%.",
+    "errLtv": "LTV margin must be 10%–100%.",
+    "errTargetPrice": "Enter valid target property price (RM 0 – 100,000,000).",
+    "errGrossHelper": "Enter valid gross salary, EPF (0–20%), and PCB (0–35%).",
+    "errRetractedTitle": "Calculation paused",
+    "errRetractedBody": "Fix the highlighted input to view DSR & loan limits. Previous results are hidden so stale numbers are never quoted.",
+    "mobileInvalidChip": "Fix input"
   },
   "ms": {
     "name": "Bahasa Melayu",
@@ -251,7 +264,20 @@ const messages = {
     "shareLineEstimate": "DSR Pinjaman MY (had {dsr}%): Pinjaman Maks {loan} · Hartanah Maks {prop} ({ltv}% LTV, {yrs} thn @ {rate}%)",
     "shareLineTarget": "Semakan Pinjaman MY ({prop}): Ansuran {pmt}/bln · DSR {dsr}% (Had {cap}%)",
     "unitMo": "/bln",
-    "printTermsTpl": "{yrs} thn @ {rate}% setahun ({ltv}% LTV)"
+    "printTermsTpl": "{yrs} thn @ {rate}% setahun ({ltv}% LTV)",
+    "errAge": "Masukkan umur bulat 18–69 (had matang maksimum BNM ialah 70 tahun).",
+    "errCoAge": "Masukkan umur pemohon bersama bulat 18–69 (had matang BNM ialah 70 tahun).",
+    "errIncome": "Masukkan pendapatan bersih sah (RM 0 – 100,000,000, maks 2 perpuluhan).",
+    "errAmount": "Masukkan amaun sah (RM 0 – 100,000,000, maks 2 perpuluhan).",
+    "errRate": "Masukkan kadar faedah 0% – 15% (maks 2 perpuluhan).",
+    "errTenure": "Masukkan tempoh bulat 1–35 tahun.",
+    "errDsrCap": "Had DSR bank mestilah 20%–85%.",
+    "errLtv": "Margin LTV mestilah 10%–100%.",
+    "errTargetPrice": "Masukkan harga hartanah sasaran sah (RM 0 – 100,000,000).",
+    "errGrossHelper": "Masukkan gaji kasar, KWSP (0–20%) dan PCB (0–35%) yang sah.",
+    "errRetractedTitle": "Pengiraan dijeda",
+    "errRetractedBody": "Betulkan input yang ditanda untuk melihat DSR & had pinjaman. Keputusan terdahulu disembunyikan bagi mengelak angka lapuk dipetik.",
+    "mobileInvalidChip": "Semak input"
   }
 };
 
