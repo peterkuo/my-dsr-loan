@@ -139,7 +139,8 @@ const messages = {
     "errGrossHelper": "Enter valid gross salary, EPF (0–20%), and PCB (0–35%).",
     "errRetractedTitle": "Calculation paused",
     "errRetractedBody": "Fix the highlighted input to view DSR & loan limits. Previous results are hidden so stale numbers are never quoted.",
-    "mobileInvalidChip": "Fix input"
+    "mobileInvalidChip": "Fix input",
+    "shareApp": "Share this app"
   },
   "ms": {
     "name": "Bahasa Melayu",
@@ -277,7 +278,8 @@ const messages = {
     "errGrossHelper": "Masukkan gaji kasar, KWSP (0–20%) dan PCB (0–35%) yang sah.",
     "errRetractedTitle": "Pengiraan dijeda",
     "errRetractedBody": "Betulkan input yang ditanda untuk melihat DSR & had pinjaman. Keputusan terdahulu disembunyikan bagi mengelak angka lapuk dipetik.",
-    "mobileInvalidChip": "Semak input"
+    "mobileInvalidChip": "Semak input",
+    "shareApp": "Kongsi aplikasi ini"
   }
 };
 
