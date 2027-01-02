@@ -837,3 +837,6 @@ footer a, summary { color: var(--accent); cursor: pointer; }
   .print-dl dd { margin: 0; font-weight: 700; }
   .print-disclaimer { margin-top: 18px; padding-top: 10px; border-top: 1px solid #dad8cd; font-size: 0.78rem; color: #556359; }
 }
+
+.share-result-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.share-result-bar button { min-height: 44px; padding: .45rem .9rem; }
